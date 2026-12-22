@@ -6,7 +6,8 @@
   "last_slot": "2026-12-22T18",
   "pending": {
     "key": "20261222T18.json",
-    "sha256": "41332d3291dcf47deba2031cd587adbf54384445f75206327b2aaafeeb7abf68"
+    "sha256": "41332d3291dcf47deba2031cd587adbf54384445f75206327b2aaafeeb7abf68",
+    "photo_message_id": 11
   },
   "last_message_id": 7,
   "published_stories": [
