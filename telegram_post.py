@@ -1,12 +1,14 @@
 """Publish one hourly post or announce fresh uploads to the configured channel.
 No secret is ever written to disk or printed. Requires TELEGRAM_BOT_TOKEN.
 """
+import base64
 import datetime as dt
 import hashlib
 import json
 import os
 import re
 import subprocess
+import uuid
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -19,6 +21,16 @@ STATE = Path("telegram-state.json")
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
 STORIES = Path("telegram_stories")
 FOOTER = "\n\nБольше интересных рассказов вы можете посмотреть на нашем YouTube-канале и на нашем сайте. Подписывайтесь, чтобы не пропустить новые истории!\n\n🎬 Наш YouTube: https://www.youtube.com/channel/" + YOUTUBE_ID + "\n🌐 Наш сайт: https://dnevniki-pamyati.2bd.net/"
+
+GREETINGS = [
+    "Здравствуйте, дорогие читатели! Добро пожаловать на наш канал «Дневники памяти».",
+    "Приветствуем вас! Добро пожаловать на наш канал «Дневники памяти».",
+    "Дорогие друзья, здравствуйте! Добро пожаловать на наш канал «Дневники памяти».",
+    "Рады вас видеть! Добро пожаловать на наш канал «Дневники памяти»."
+]
+
+def welcome(key):
+    return GREETINGS[int(hashlib.sha256(key.encode()).hexdigest()[:8], 16) % len(GREETINGS)]
 
 class ApiError(Exception): pass
 
@@ -36,6 +48,45 @@ def api(method, fields):
     except Exception as e:
         # Не печатать URL или исключение: они могут содержать токен.
         raise ApiError(method + ": запрос к Telegram не выполнен (" + type(e).__name__ + ").") from None
+
+def api_photo(chat_id, photo, caption):
+    token = os.environ.get("TELEGRAM_BOT_TOKEN")
+    if not token: raise ApiError("Не задан секрет TELEGRAM_BOT_TOKEN.")
+    if len(caption.encode("utf-16-le")) // 2 > 1024:
+        raise ApiError("Подпись изображения превышает допустимую длину.")
+    boundary = "TelegramStory" + uuid.uuid4().hex
+    parts = []
+    for key, value in {"chat_id": str(chat_id), "caption": caption}.items():
+        parts.append(("--"+boundary+"\r\nContent-Disposition: form-data; name=\""+key+"\"\r\n\r\n"+value+"\r\n").encode("utf-8"))
+    png = photo.startswith(b"\x89PNG\r\n\x1a\n")
+    ext, mime = ("png", "image/png") if png else ("jpg", "image/jpeg")
+    parts.append(("--"+boundary+"\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"story."+ext+"\"\r\nContent-Type: "+mime+"\r\n\r\n").encode())
+    parts.extend([photo, ("\r\n--"+boundary+"--\r\n").encode()])
+    try:
+        url = "https://api.telegram.org/bot"+token+"/sendPhoto"
+        req = urllib.request.Request(url, data=b"".join(parts),
+                    headers={"Content-Type": "multipart/form-data; boundary="+boundary})
+        with urllib.request.urlopen(req, timeout=45) as r:
+            result = json.load(r)
+        if not result.get("ok"): raise ApiError("Telegram отклонил изображение.")
+        return result["result"]
+    except ApiError: raise
+    except Exception as e:
+        raise ApiError("sendPhoto: запрос не выполнен ("+type(e).__name__+").") from None
+
+def valid_photo(data):
+    return 100 < len(data) <= 9_000_000 and (data.startswith(b"\xff\xd8\xff") or data.startswith(b"\x89PNG\r\n\x1a\n"))
+
+def video_photo(vid):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{11}", vid): return None
+    for quality in ("maxresdefault", "hqdefault"):
+        try:
+            with urllib.request.urlopen("https://i.ytimg.com/vi/"+vid+"/"+quality+".jpg", timeout=20) as r:
+                data = r.read(9_000_001)
+            if valid_photo(data): return data
+        except Exception: continue
+    print("Не удалось получить обложку YouTube:", vid)
+    return None
 
 def check_target():
     me = api("getMe", {})
@@ -121,27 +172,53 @@ def update_first_story_footer(s, chat_id):
 
 def next_story(s, history):
     used = set(s.get("published_stories", []))
-    for path in sorted(STORIES.glob("*.txt")):
-        if path.name in used:
+    paths = sorted(list(STORIES.glob("*.json")) + list(STORIES.glob("*.txt")),
+                   key=lambda p: (p.stem, p.suffix != ".json"))
+    used_stems = {Path(name).stem for name in used}
+    for path in paths:
+        if path.name in used or path.stem in used_stems:
             continue
-        body = path.read_text(encoding="utf-8").strip()
-        title = body.splitlines()[0] if body else ""
-        if not title or len(body) < 2200 or len(body) > 3650:
-            print("Пропускаю файл с недопустимой длиной:", path.name)
+        photo = None
+        try:
+            if path.suffix == ".json":
+                entry = json.loads(path.read_text(encoding="utf-8"))
+                title = entry["title"].strip()
+                hook = entry["hook"].strip()
+                body = entry["body"].strip()
+                photo = base64.b64decode(entry["image_base64"], validate=True)
+                if not valid_photo(photo): raise ValueError("image")
+            else:
+                title, _, body = path.read_text(encoding="utf-8").strip().partition("\n")
+                body = body.strip()
+                hook = "Иногда случайная встреча или забытая вещь открывает совершенно новую страницу жизни."
+            if not title or len(title) > 180 or not hook or len(hook) > 400 or not 2200 <= len(body) + len(title) + len(hook) <= 3500:
+                raise ValueError("length")
+        except (ValueError, KeyError, TypeError):
+            print("Пропускаю некорректный файл:", path.name)
             continue
         if title in history:
             s.setdefault("published_stories", []).append(path.name)
             persist(s, "Record already visible Telegram story")
             continue
-        message = format_story(body)
+        intro = welcome(path.name) + "\n\n" + hook
+        caption = intro + "\n\n📖 " + title + "\nХудожественный рассказ"
+        message = title + "\n\nХудожественный рассказ\n\n" + body + FOOTER
+        if not photo:
+            print("В очереди остался рассказ без изображения:", path.name)
+            message = intro + "\n\n" + message
         if len(message.encode("utf-16-le")) // 2 > 4096:
             print("Пропускаю слишком длинный текст:", path.name)
             continue
-        return path.name, message
+        return path.name, message, photo, caption
     return None
 
-def reserve_and_send(s, chat_id, key, message, slot, fallback=False, story=False):
-    # Reserve and persist before sending so retries cannot duplicate ambiguous delivery.
+def confirm_result(result, chat_id):
+    if result.get("chat", {}).get("id") != chat_id or not result.get("message_id"):
+        raise ApiError("Сообщение отправлено, но подтверждение получателя не совпало.")
+    return result["message_id"]
+
+def reserve_and_send(s, chat_id, key, message, slot, fallback=False, story=False, photo=None, caption=None):
+    # Reserve before either message, stop on ambiguous delivery to avoid duplicates.
     if story:
         s.setdefault("published_stories", []).append(key)
         s["last_story_slot"] = slot
@@ -150,13 +227,22 @@ def reserve_and_send(s, chat_id, key, message, slot, fallback=False, story=False
     s["last_slot"]=slot
     s["pending"]={"key":key,"sha256":hashlib.sha256(message.encode()).hexdigest()}
     persist(s,"Reserve Telegram publication")
-    result=api("sendMessage",{"chat_id":chat_id,"text":message,"link_preview_options":{"is_disabled":False}})
-    if result.get("chat",{}).get("id") != chat_id or not result.get("message_id"):
-        raise ApiError("Сообщение отправлено, но подтверждение получателя не совпало.")
+    if photo and story:
+        image_id = confirm_result(api_photo(chat_id, photo, caption), chat_id)
+        s["pending"]["photo_message_id"] = image_id
+        persist(s, "Confirm Telegram story illustration")
+        result = api("sendMessage", {"chat_id":chat_id,"text":message,"reply_parameters":{"message_id":image_id},
+                                      "link_preview_options":{"is_disabled":True}})
+        print("Иллюстрация подтверждена Telegram:", image_id)
+    elif photo:
+        result = api_photo(chat_id, photo, message)
+    else:
+        result = api("sendMessage", {"chat_id":chat_id,"text":message,"link_preview_options":{"is_disabled":False}})
+    message_id = confirm_result(result, chat_id)
     s["pending"]=None
-    s["last_message_id"]=result["message_id"]
+    s["last_message_id"]=message_id
     persist(s,"Confirm Telegram publication")
-    print("Публикация подтверждена Telegram:",result["message_id"])
+    print("Публикация подтверждена Telegram:",message_id)
 
 def main():
     chat=check_target()
@@ -178,13 +264,16 @@ def main():
                       "Но самое неожиданное героиня узнаёт о собственной матери. Какая правда скрывалась за её молчанием?"
                       if vid == "2tY1CveoHJ0" else
                       "У каждой судьбы есть момент, после которого всё меняется. Узнайте, чем закончится эта история.")
-            msg="🎬 Новая история на нашем YouTube\n\n"+title+"\n\n"+teaser+"\n\nСмотреть полностью: https://youtu.be/"+vid+FOOTER
-            reserve_and_send(s,chat,vid,msg,slot)
+            msg=welcome(vid)+"\n\n"+teaser+"\n\n🎬 Новая история на нашем YouTube\n"+title+"\n\nСмотреть полностью: https://youtu.be/"+vid+FOOTER
+            photo = video_photo(vid)
+            if len(msg.encode("utf-16-le")) // 2 > 1024:
+                photo = None
+            reserve_and_send(s,chat,vid,msg,slot,photo=photo)
     if s.get("last_story_slot") != slot:
         story = next_story(s, history)
         if story:
-            key, message = story
-            reserve_and_send(s,chat,key,message,slot,story=True)
+            key, message, photo, caption = story
+            reserve_and_send(s,chat,key,message,slot,story=True,photo=photo,caption=caption)
         else:
             print("В очереди пока нет новых больших рассказов.")
     else:
