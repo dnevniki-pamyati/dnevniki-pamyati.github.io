@@ -21,30 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Получить свежие истории
+      - name: Получить каталог YouTube
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: |
           mkdir -p _site
           cp index.html feed.js _site/
-          python3 - <<'PY'
-          import urllib.request, xml.etree.ElementTree as ET, json, datetime, pathlib
-          url='https://www.youtube.com/feeds/videos.xml?channel_id=UCqu_KIcRv6eACRm7KANhc5Q'
-          try:
-              req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0'})
-              with urllib.request.urlopen(req,timeout=25) as response:
-                  root=ET.fromstring(response.read())
-              ns={'a':'http://www.w3.org/2005/Atom','yt':'http://www.youtube.com/xml/schemas/2015'}
-              videos=[]
-              for e in root.findall('a:entry',ns):
-                  videos.append({'id':e.findtext('yt:videoId',namespaces=ns),'title':e.findtext('a:title',namespaces=ns),'published':e.findtext('a:published',namespaces=ns)})
-              if not videos:
-                  raise ValueError('YouTube returned an empty feed')
-              data='window.INITIAL_VIDEOS = '+json.dumps(videos,ensure_ascii=False)+';\nwindow.FEED_UPDATED = '+json.dumps(datetime.datetime.now(datetime.timezone.utc).isoformat())+';\n'
-              pathlib.Path('_site/feed.js').write_text(data,encoding='utf-8')
-              print('Videos:',len(videos))
-          except Exception as exc:
-              print('::error::YouTube update failed: '+str(exc))
-              raise
-          PY
+          python3 update_catalog.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
