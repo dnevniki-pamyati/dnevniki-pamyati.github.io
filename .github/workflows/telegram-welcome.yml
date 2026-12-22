@@ -1,0 +1,24 @@
+name: Telegram — обложка и приветствие
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dnevniki-telegram
+  cancel-in-progress: false
+jobs:
+  welcome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set bot commit identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Install cover and publish welcome
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python3 telegram_welcome.py
