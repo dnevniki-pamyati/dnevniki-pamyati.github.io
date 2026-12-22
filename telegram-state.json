@@ -9,7 +9,8 @@
     "sha256": "41332d3291dcf47deba2031cd587adbf54384445f75206327b2aaafeeb7abf68",
     "photo_message_id": 11,
     "part_message_ids": [
-      12
+      12,
+      13
     ]
   },
   "last_message_id": 7,
