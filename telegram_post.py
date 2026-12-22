@@ -14,11 +14,11 @@ from pathlib import Path
 
 CHANNEL = "@dnevniki_pamyati_stories"
 YOUTUBE_ID = "UCqu_KIcRv6eACRm7KANhc5Q"
-CUTOFF = dt.datetime.fromisoformat("2026-12-22T20:38:00+05:00")
+CUTOFF = dt.datetime.fromisoformat("2026-12-22T00:00:00+05:00")
 STATE = Path("telegram-state.json")
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
 STORIES = Path("telegram_stories")
-FOOTER = "\n\n🎬 Наш YouTube: https://www.youtube.com/channel/" + YOUTUBE_ID + "\n🌐 Наш сайт: https://dnevniki-pamyati.2bd.net/"
+FOOTER = "\n\nБольше интересных рассказов вы можете посмотреть на нашем YouTube-канале и на нашем сайте. Подписывайтесь, чтобы не пропустить новые истории!\n\n🎬 Наш YouTube: https://www.youtube.com/channel/" + YOUTUBE_ID + "\n🌐 Наш сайт: https://dnevniki-pamyati.2bd.net/"
 
 class ApiError(Exception): pass
 
@@ -47,7 +47,7 @@ def check_target():
         raise ApiError("Дайте боту право публиковать сообщения в канале.")
     return chat["id"]
 
-def fetch_feed():
+def fetch_rss():
     url = "https://www.youtube.com/feeds/videos.xml?channel_id="+YOUTUBE_ID
     with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0"}),timeout=25) as r:
         root = ET.fromstring(r.read())
@@ -62,6 +62,19 @@ def fetch_feed():
             result.append((dt.datetime.fromisoformat(published.replace("Z","+00:00")),vid,title))
     if not result: raise RuntimeError("Лента YouTube пуста; публикация отменена.")
     return sorted(result)
+
+def fetch_feed():
+    if os.environ.get("YOUTUBE_API_KEY", "").strip():
+        try:
+            from update_catalog import full_archive
+            videos, _ = full_archive()
+            result = [(dt.datetime.fromisoformat(v["published"].replace("Z","+00:00")), v["id"], v["title"])
+                      for v in videos]
+            print("Проверен полный публичный каталог YouTube.")
+            return sorted(result)
+        except Exception:
+            print("YouTube API недоступен; проверяю RSS.")
+    return fetch_rss()
 
 def load():
     if STATE.exists(): return json.loads(STATE.read_text(encoding="utf-8"))
@@ -81,6 +94,31 @@ def public_history():
             return r.read().decode("utf-8",errors="replace")
     except Exception: return ""
 
+def format_story(body):
+    title, _, rest = body.strip().partition("\n")
+    return title + "\n\nХудожественный рассказ\n\n" + rest.strip() + FOOTER
+
+def update_first_story_footer(s, chat_id):
+    # Known bot-authored story, confirmed as message 4 in the prior run.
+    name = "20261222T16-seed.txt"
+    if s.get("seed_footer_updated") or name not in s.get("published_stories", []):
+        return
+    path = STORIES / name
+    if not path.exists():
+        return
+    message = format_story(path.read_text(encoding="utf-8"))
+    try:
+        result = api("editMessageText", {"chat_id": chat_id, "message_id": 4, "text": message,
+                                       "link_preview_options": {"is_disabled": False}})
+        if result.get("chat", {}).get("id") != chat_id or result.get("message_id") != 4:
+            raise ApiError("Редактирование не подтверждено.")
+    except ApiError:
+        print("Не удалось подтвердить обновление ранее опубликованного рассказа.")
+        return
+    s["seed_footer_updated"] = True
+    persist(s, "Confirm footer update on original Telegram story")
+    print("Обновлён текст опубликованного рассказа: 4")
+
 def next_story(s, history):
     used = set(s.get("published_stories", []))
     for path in sorted(STORIES.glob("*.txt")):
@@ -95,7 +133,7 @@ def next_story(s, history):
             s.setdefault("published_stories", []).append(path.name)
             persist(s, "Record already visible Telegram story")
             continue
-        message = title + "\n\nХудожественный рассказ\n\n" + body[len(title):].strip() + FOOTER
+        message = format_story(body)
         if len(message.encode("utf-16-le")) // 2 > 4096:
             print("Пропускаю слишком длинный текст:", path.name)
             continue
@@ -130,12 +168,17 @@ def main():
     s=load()
     if s.get("pending"):
         raise RuntimeError("Предыдущая доставка не подтверждена; проверьте канал вручную и очистите поле pending в telegram-state.json. Автоматически повторно не отправляю.")
+    update_first_story_footer(s, chat)
     slot=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H")
     history=public_history()
     new=[(vid,title) for date,vid,title in feed if date>CUTOFF and vid not in s["announced"] and vid not in history]
     if new:
         for vid,title in new:
-            msg="🎬 Новая история\n\n"+title+"\n\nЧто скрывается за этим поворотом судьбы? Смотрите историю до конца и поделитесь своим мнением.\n\nhttps://youtu.be/"+vid+FOOTER
+            teaser = ("Всего пять дней после свадьбы — и надежды на счастливую семейную жизнь рушатся. "
+                      "Но самое неожиданное героиня узнаёт о собственной матери. Какая правда скрывалась за её молчанием?"
+                      if vid == "2tY1CveoHJ0" else
+                      "У каждой судьбы есть момент, после которого всё меняется. Узнайте, чем закончится эта история.")
+            msg="🎬 Новая история на нашем YouTube\n\n"+title+"\n\n"+teaser+"\n\nСмотреть полностью: https://youtu.be/"+vid+FOOTER
             reserve_and_send(s,chat,vid,msg,slot)
     if s.get("last_story_slot") != slot:
         story = next_story(s, history)
