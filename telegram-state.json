@@ -2,8 +2,6 @@
   "announced": [],
   "fallback_index": 1,
   "last_slot": "2026-12-22T16",
-  "pending": {
-    "key": "post-0",
-    "sha256": "ececd162764da0a1281827957705f20f5948d0aceb705a3b48e84e08a08d4a39"
-  }
+  "pending": null,
+  "last_message_id": 3
 }
