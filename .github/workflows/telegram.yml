@@ -1,5 +1,10 @@
 name: Telegram — Дневники памяти
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'telegram_stories/**'
+      - '.github/workflows/telegram.yml'
   schedule:
     - cron: '7 * * * *'
   workflow_dispatch:
