@@ -14,5 +14,6 @@
   "seed_footer_updated": true,
   "welcome_cover_installed": true,
   "welcome_pending": false,
-  "welcome_message_id": 9
+  "welcome_message_id": 9,
+  "welcome_pinned": true
 }
