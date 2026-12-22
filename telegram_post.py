@@ -170,6 +170,49 @@ def update_first_story_footer(s, chat_id):
     persist(s, "Confirm footer update on original Telegram story")
     print("Обновлён текст опубликованного рассказа: 4")
 
+def units(text):
+    return len(text.encode("utf-16-le")) // 2
+
+def split_story(body, title, intro="", limit=3350):
+    # Preserve all text, prefer paragraph breaks, then sentence/word breaks.
+    chunks = []
+    rest = body.strip()
+    while rest:
+        if units(rest) <= limit:
+            chunks.append(rest)
+            break
+        end = min(len(rest), limit)
+        while units(rest[:end]) > limit:
+            end -= 1
+        cut = rest.rfind("\n\n", 0, end + 1)
+        if cut < end // 2:
+            cut = rest.rfind("\n", 0, end + 1)
+        if cut < end // 2:
+            cut = rest.rfind(" ", 0, end + 1)
+        if cut < end // 2:
+            cut = end
+        chunks.append(rest[:cut].rstrip())
+        rest = rest[cut:].lstrip()
+    messages = []
+    for i, chunk in enumerate(chunks, 1):
+        label = title
+        if len(chunks) > 1:
+            label += f" — часть {i}/{len(chunks)}"
+        if i == 1:
+            label += "\n\nХудожественный рассказ"
+            if intro:
+                label = intro + "\n\n" + label
+        message = label + "\n\n" + chunk
+        if i == len(chunks):
+            message += FOOTER
+        if units(message) > 4096:
+            # A long greeting/hook or heading may require a smaller body segment.
+            if limit <= 2300:
+                raise ValueError("story message too long")
+            return split_story(body, title, intro, limit-350)
+        messages.append(message)
+    return messages
+
 def next_story(s, history):
     used = set(s.get("published_stories", []))
     paths = sorted(list(STORIES.glob("*.json")) + list(STORIES.glob("*.txt")),
@@ -191,7 +234,7 @@ def next_story(s, history):
                 title, _, body = path.read_text(encoding="utf-8").strip().partition("\n")
                 body = body.strip()
                 hook = "Иногда случайная встреча или забытая вещь открывает совершенно новую страницу жизни."
-            if not title or len(title) > 180 or not hook or len(hook) > 400 or not 2200 <= len(body) + len(title) + len(hook) <= 3500:
+            if not title or len(title) > 180 or not hook or len(hook) > 400 or not 2200 <= len(body) + len(title) + len(hook) <= 12500:
                 raise ValueError("length")
         except (ValueError, KeyError, TypeError):
             print("Пропускаю некорректный файл:", path.name)
@@ -202,14 +245,10 @@ def next_story(s, history):
             continue
         intro = welcome(path.name) + "\n\n" + hook
         caption = intro + "\n\n📖 " + title + "\nХудожественный рассказ"
-        message = title + "\n\nХудожественный рассказ\n\n" + body + FOOTER
         if not photo:
             print("В очереди остался рассказ без изображения:", path.name)
-            message = intro + "\n\n" + message
-        if len(message.encode("utf-16-le")) // 2 > 4096:
-            print("Пропускаю слишком длинный текст:", path.name)
-            continue
-        return path.name, message, photo, caption
+        messages = split_story(body, title, "" if photo else intro)
+        return path.name, messages, photo, caption
     return None
 
 def confirm_result(result, chat_id):
@@ -225,20 +264,29 @@ def reserve_and_send(s, chat_id, key, message, slot, fallback=False, story=False
     elif fallback: s["fallback_index"]+=1
     else: s["announced"].append(key)
     s["last_slot"]=slot
-    s["pending"]={"key":key,"sha256":hashlib.sha256(message.encode()).hexdigest()}
+    payload = "\n\n".join(message) if story else message
+    s["pending"]={"key":key,"sha256":hashlib.sha256(payload.encode()).hexdigest()}
     persist(s,"Reserve Telegram publication")
-    if photo and story:
-        image_id = confirm_result(api_photo(chat_id, photo, caption), chat_id)
-        s["pending"]["photo_message_id"] = image_id
-        persist(s, "Confirm Telegram story illustration")
-        result = api("sendMessage", {"chat_id":chat_id,"text":message,"reply_parameters":{"message_id":image_id},
-                                      "link_preview_options":{"is_disabled":True}})
-        print("Иллюстрация подтверждена Telegram:", image_id)
+    if story:
+        reply_id = None
+        if photo:
+            reply_id = confirm_result(api_photo(chat_id, photo, caption), chat_id)
+            s["pending"]["photo_message_id"] = reply_id
+            persist(s, "Confirm Telegram story illustration")
+            print("Иллюстрация подтверждена Telegram:", reply_id)
+        for i, part in enumerate(message, 1):
+            fields = {"chat_id":chat_id, "text":part, "link_preview_options":{"is_disabled":True}}
+            if reply_id:
+                fields["reply_parameters"] = {"message_id":reply_id}
+            reply_id = confirm_result(api("sendMessage", fields), chat_id)
+            s["pending"].setdefault("part_message_ids", []).append(reply_id)
+            persist(s, f"Confirm Telegram story part {i}")
+            print(f"Часть {i}/{len(message)} подтверждена Telegram:", reply_id)
+        message_id = reply_id
     elif photo:
-        result = api_photo(chat_id, photo, message)
+        message_id = confirm_result(api_photo(chat_id, photo, message), chat_id)
     else:
-        result = api("sendMessage", {"chat_id":chat_id,"text":message,"link_preview_options":{"is_disabled":False}})
-    message_id = confirm_result(result, chat_id)
+        message_id = confirm_result(api("sendMessage", {"chat_id":chat_id,"text":message,"link_preview_options":{"is_disabled":False}}), chat_id)
     s["pending"]=None
     s["last_message_id"]=message_id
     persist(s,"Confirm Telegram publication")
