@@ -2,6 +2,13 @@
   "announced": [],
   "fallback_index": 1,
   "last_slot": "2026-12-22T16",
-  "pending": null,
-  "last_message_id": 3
+  "pending": {
+    "key": "20261222T16-seed.txt",
+    "sha256": "667d6ae6e6dc9a421ed8bd2570926a8c7ded95020b5ecd8ac7174da8698fd631"
+  },
+  "last_message_id": 3,
+  "published_stories": [
+    "20261222T16-seed.txt"
+  ],
+  "last_story_slot": "2026-12-22T16"
 }
