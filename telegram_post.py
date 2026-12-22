@@ -256,11 +256,14 @@ def confirm_result(result, chat_id):
         raise ApiError("Сообщение отправлено, но подтверждение получателя не совпало.")
     return result["message_id"]
 
-def reserve_and_send(s, chat_id, key, message, slot, fallback=False, story=False, photo=None, caption=None):
+def reserve_and_send(s, chat_id, key, message, slot, fallback=False, story=False, photo=None, caption=None, promo=False):
     # Reserve before either message, stop on ambiguous delivery to avoid duplicates.
     if story:
         s.setdefault("published_stories", []).append(key)
         s["last_story_slot"] = slot
+    elif promo:
+        s.setdefault("promoted_videos", []).append(key)
+        s["last_promo_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
     elif fallback: s["fallback_index"]+=1
     else: s["announced"].append(key)
     s["last_slot"]=slot
@@ -291,6 +294,32 @@ def reserve_and_send(s, chat_id, key, message, slot, fallback=False, story=False
     s["last_message_id"]=message_id
     persist(s,"Confirm Telegram publication")
     print("Публикация подтверждена Telegram:",message_id)
+
+def maybe_promote(s, chat, feed, slot, history, now):
+    """One archive recommendation per four hours, after complete story delivery."""
+    last = s.get("last_promo_at")
+    if last and now - dt.datetime.fromisoformat(last) < dt.timedelta(hours=4):
+        return
+    used = set(s.get("promoted_videos", []))
+    candidates = [(date, vid, title) for date, vid, title in feed
+                  if date <= now - dt.timedelta(days=2)
+                  and re.fullmatch(r"[A-Za-z0-9_-]{11}", vid)
+                  and vid not in used and vid not in history]
+    if not candidates:
+        return
+    _, vid, title = min(candidates)
+    photo = video_photo(vid)
+    if not photo:
+        print("Архивный выпуск будет рекомендован позже: обложка временно недоступна.")
+        return
+    msg = (welcome(vid) + "\n\n📚 Из архива «Дневников памяти»\n\n" + title
+           + "\n\nЕсли вы пропустили этот выпуск, самое время открыть его для себя. "
+             "Досмотрите до конца и поделитесь своим мнением.\n\n🎬 Смотреть полностью: https://youtu.be/"
+           + vid + FOOTER)
+    if units(msg) > 1024:
+        print("Подпись архивного выпуска слишком длинная.")
+        return
+    reserve_and_send(s, chat, vid, msg, slot, photo=photo, promo=True)
 
 def main():
     chat=check_target()
@@ -326,6 +355,7 @@ def main():
             print("В очереди пока нет новых больших рассказов.")
     else:
         print("В этот час большой рассказ уже опубликован.")
+    maybe_promote(s, chat, feed, slot, history, dt.datetime.now(dt.timezone.utc))
 
 if __name__=="__main__":
     main()
