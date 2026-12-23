@@ -202,7 +202,17 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(['requestId','action','updatedAt'])
         && request.resource.data.keys().hasOnly(['requestId','action','updatedAt'])
         && request.resource.data.requestId is string
-        && request.resource.data.requestId.matches('^[a-f0-9-]{36})
+        && request.resource.data.requestId.matches('^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}
+        && request.resource.data.action in ['check','rebuild','telegram','backup']
+        && request.resource.data.updatedAt == request.time
+        && (!exists(/databases/$(database)/documents/siteConfig/operations)
+            || (request.time >= resource.data.updatedAt + duration.value(30,'s')
+                && request.resource.data.requestId != resource.data.requestId));
+      allow list, delete: if false;
+    }
+  }
+}
+)
         && request.resource.data.action in ['check','rebuild','telegram','backup']
         && request.resource.data.updatedAt == request.time
         && (!exists(/databases/$(database)/documents/siteConfig/operations)
