@@ -552,6 +552,9 @@ def load_publishing_config(s):
         with urllib.request.urlopen(req, timeout=12) as response:
             options = decode_publishing_config(json.loads(response.read(32768)))
     except Exception as exc:
+        # Report only the error category/status; never print credentials or response data.
+        detail = f"HTTP {exc.code}" if isinstance(exc, urllib.error.HTTPError) else type(exc).__name__
+        print("::notice::Чтение настроек публикаций: " + detail)
         if s.get("publishing_config_initialized"):
             # Once the owner has configured controls, a failed read must not
             # silently resume paused sending.
@@ -578,7 +581,7 @@ def story_interval_due(last_slot, slot, hours):
 
 # The project uses Kazakhstan civil time (UTC+5).
 LOCAL_TZ = dt.timezone(dt.timedelta(hours=5))
-EXTRA_SCHEDULE = "0,15,30,45 * * * *"
+EXTRA_SCHEDULE = "*/5 * * * *"
 
 def planned_story_due(s, now, options):
     local_now = now.astimezone(LOCAL_TZ)
@@ -611,10 +614,12 @@ def main():
     options=load_publishing_config(s)
     extra_check = os.environ.get("PUBLISH_TRIGGER_SCHEDULE") == EXTRA_SCHEDULE
     now = dt.datetime.now(dt.timezone.utc)
-    if extra_check and not (options["enabled"] and options["stories"]
-            and options["storyMode"] == "times" and planned_story_due(s, now, options)):
-        print("Дополнительная проверка расписания: сейчас рассказ не запланирован.")
-        return
+    if extra_check and not s.get("pending"):
+        due = (bool(planned_story_due(s, now, options)) if options["storyMode"] == "times"
+               else story_interval_due(s.get("last_story_slot"), now.strftime("%Y-%m-%dT%H"), options["storyHours"]))
+        if not (options["enabled"] and options["stories"] and due):
+            print("Дополнительная проверка расписания: сейчас рассказ не запланирован.")
+            return
     if not options["enabled"] and not s.get("pending"):
         print("Новые публикации приостановлены в кабинете автора.")
         return

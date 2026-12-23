@@ -8,7 +8,7 @@ on:
       - '.github/workflows/telegram.yml'
   schedule:
     - cron: '7 * * * *'
-    - cron: '0,15,30,45 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
