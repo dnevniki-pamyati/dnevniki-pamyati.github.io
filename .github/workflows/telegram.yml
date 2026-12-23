@@ -5,6 +5,7 @@ on:
     paths:
       - 'telegram_stories/**'
       - 'telegram_post.py'
+      - 'telegram-wakeup.json'
       - '.github/workflows/telegram.yml'
   schedule:
     - cron: '7 * * * *'
@@ -18,11 +19,27 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Wait until the requested publication hour (early backup trigger)
+        if: github.event_name == 'push'
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, pathlib, time
+          path = pathlib.Path("telegram-wakeup.json")
+          if path.exists():
+              try:
+                  target = dt.datetime.strptime(json.loads(path.read_text())["slot_utc"], "%Y%m%dT%H").replace(tzinfo=dt.timezone.utc)
+                  seconds = (target - dt.datetime.now(dt.timezone.utc)).total_seconds()
+                  if 0 < seconds <= 600:
+                      print("Early backup trigger; waiting until the scheduled hour.", flush=True)
+                      time.sleep(seconds + 1)
+              except (OSError, ValueError, KeyError, TypeError):
+                  print("No valid backup publication slot; checking the normal schedule.")
+          PY
       - name: Set bot commit identity
         run: |
           git config user.name "github-actions[bot]"
