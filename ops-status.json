@@ -150,13 +150,18 @@
     "id": "0781f1d1-99d0-4843-952f-ae9fe246c1bf",
     "action": "telegram",
     "at": "2026-12-23T11:24:57.481837+00:00",
-    "result": "reserved"
+    "result": "dispatched"
   },
   "events": [
     {
       "at": "2026-12-23T11:24:57.481852+00:00",
       "action": "telegram",
       "result": "reserved"
+    },
+    {
+      "at": "2026-12-23T11:25:00.774721+00:00",
+      "action": "telegram",
+      "result": "dispatched"
     }
   ]
 }
