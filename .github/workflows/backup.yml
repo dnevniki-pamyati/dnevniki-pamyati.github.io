@@ -1,0 +1,24 @@
+name: Резервная копия проекта
+on:
+  schedule:
+    - cron: '26 21 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Archive committed project files
+        run: git archive --format=zip --output=/tmp/dnevniki-project.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dnevniki-backup-${{ github.run_id }}
+          path: /tmp/dnevniki-project.zip
+          retention-days: 30
+          if-no-files-found: error
