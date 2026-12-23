@@ -461,10 +461,10 @@ def reserve_and_send(s, chat_id, key, message, slot, fallback=False, story=False
         message_id = confirm_result(api("sendMessage", {"chat_id":chat_id,"text":message,"link_preview_options":{"is_disabled":False}}), chat_id)
     finish_publication(s, message_id)
 
-def maybe_promote(s, chat, feed, slot, history, now):
-    """One archive recommendation per four hours, after complete story delivery."""
+def maybe_promote(s, chat, feed, slot, history, now, interval_hours=4):
+    """One archive recommendation per configured interval, after complete story delivery."""
     last = s.get("last_promo_at")
-    if last and now - dt.datetime.fromisoformat(last) < dt.timedelta(hours=4):
+    if last and now - dt.datetime.fromisoformat(last) < dt.timedelta(hours=interval_hours):
         return
     used = set(s.get("promoted_videos", []))
     candidates = [(date, vid, title) for date, vid, title in feed
@@ -498,14 +498,76 @@ def defer_pending_story(s, reason):
     persist(s, "Isolate uncertain Telegram story without blocking queue")
     print("::warning::Требуется проверка рассказа " + key + ": " + str(reason))
 
-def main():
-    chat=check_target()
+# The dashboard can only change bounded, non-secret publishing preferences.
+# Firestore rules permit the publisher to read only the public settings document.
+PUBLISHING_CONFIG_URL = (
+    "https://firestore.googleapis.com/v1/projects/dnevniki-pamyati-comments"
+    "/databases/(default)/documents/siteConfig/publishing"
+    "?key=AIzaSyB0o3Wsdg9rVDXuGZ_WCvZ6szFc_jvlVIA"
+)
+PUBLISHING_DEFAULTS = {
+    "enabled": True, "stories": True, "videos": True, "promos": True,
+    "storyHours": 1, "promoHours": 4,
+}
+STORY_INTERVALS = {1, 2, 3, 4, 6, 8, 12, 24}
+PROMO_INTERVALS = {2, 4, 6, 8, 12, 24, 48}
+
+def decode_publishing_config(payload):
+    fields = payload["fields"]
+    parsed = {}
+    for key in ("enabled", "stories", "videos", "promos"):
+        value = fields[key]["booleanValue"]
+        if type(value) is not bool:
+            raise ValueError("Invalid publishing toggle")
+        parsed[key] = value
+    for key, allowed in (("storyHours", STORY_INTERVALS), ("promoHours", PROMO_INTERVALS)):
+        raw = fields[key]["integerValue"]
+        if isinstance(raw, bool) or not re.fullmatch(r"[0-9]+", str(raw)):
+            raise ValueError("Invalid publishing interval")
+        value = int(raw)
+        if value not in allowed:
+            raise ValueError("Unsupported publishing interval")
+        parsed[key] = value
+    return parsed
+
+def load_publishing_config(s):
     try:
-        feed=fetch_feed()
-    except Exception:
-        print("Не удалось проверить новые видео; продолжаю публикацию рассказа.")
-        feed=[]
+        req = urllib.request.Request(PUBLISHING_CONFIG_URL,
+            headers={"Accept": "application/json", "Cache-Control": "no-cache"})
+        with urllib.request.urlopen(req, timeout=12) as response:
+            options = decode_publishing_config(json.loads(response.read(32768)))
+    except Exception as exc:
+        if s.get("publishing_config_initialized"):
+            # Once the owner has configured controls, a failed read must not
+            # silently resume paused sending.
+            print("::warning::Настройки публикаций недоступны; новые отправки приостановлены.")
+            return {**PUBLISHING_DEFAULTS, "enabled": False}
+        print("Настройки кабинета ещё не подключены; сохраняю прежнее расписание.")
+        return PUBLISHING_DEFAULTS.copy()
+    if not s.get("publishing_config_initialized"):
+        s["publishing_config_initialized"] = True
+        persist(s, "Activate author publishing preferences")
+    print("Настройки кабинета получены: " + json.dumps(options, ensure_ascii=False))
+    return options
+
+def story_interval_due(last_slot, slot, hours):
+    if not last_slot:
+        return True
+    try:
+        previous = dt.datetime.strptime(last_slot, "%Y-%m-%dT%H")
+        current = dt.datetime.strptime(slot, "%Y-%m-%dT%H")
+        return current - previous >= dt.timedelta(hours=hours)
+    except (ValueError, TypeError):
+        # Preserve the existing same-hour protection on malformed legacy data.
+        return last_slot != slot
+
+def main():
     s=load()
+    options=load_publishing_config(s)
+    if not options["enabled"] and not s.get("pending"):
+        print("Новые публикации приостановлены в кабинете автора.")
+        return
+    chat=check_target()
     history=public_history()
     if s.get("pending"):
         try:
@@ -513,10 +575,19 @@ def main():
         except RecoveryNeedsReview as exc:
             defer_pending_story(s, exc)
         history=public_history()
+    if not options["enabled"]:
+        print("Начатая отправка обработана; новые публикации приостановлены.")
+        return
     update_first_story_footer(s, chat)
+    feed=[]
+    if options["videos"] or options["promos"]:
+        try:
+            feed=fetch_feed()
+        except Exception:
+            print("Не удалось проверить новые видео; продолжаю публикацию рассказа.")
     slot=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H")
     new=[(vid,title) for date,vid,title in feed if date>CUTOFF and vid not in s["announced"] and vid not in history]
-    if new:
+    if options["videos"] and new:
         for vid,title in new:
             teaser = ("Всего пять дней после свадьбы — и надежды на счастливую семейную жизнь рушатся. "
                       "Но самое неожиданное героиня узнаёт о собственной матери. Какая правда скрывалась за её молчанием?"
@@ -527,16 +598,19 @@ def main():
             if len(msg.encode("utf-16-le")) // 2 > 1024:
                 photo = None
             reserve_and_send(s,chat,vid,msg,slot,photo=photo)
-    if s.get("last_story_slot") != slot:
+    if options["stories"] and story_interval_due(s.get("last_story_slot"), slot, options["storyHours"]):
         story = next_story(s, history)
         if story:
             key, message, photo, caption = story
             reserve_and_send(s,chat,key,message,slot,story=True,photo=photo,caption=caption)
         else:
             print("В очереди пока нет новых больших рассказов.")
+    elif not options["stories"]:
+        print("Отправка новых текстовых рассказов отключена в кабинете автора.")
     else:
-        print("В этот час большой рассказ уже опубликован.")
-    maybe_promote(s, chat, feed, slot, history, dt.datetime.now(dt.timezone.utc))
+        print("Интервал до следующего большого рассказа ещё не истёк.")
+    if options["promos"]:
+        maybe_promote(s, chat, feed, slot, history, dt.datetime.now(dt.timezone.utc), options["promoHours"])
 
 if __name__=="__main__":
     main()

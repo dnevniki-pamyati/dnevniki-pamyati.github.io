@@ -103,3 +103,29 @@ match /storyEdits/{storyId} {
 ```
 
 Изменения текста сохраняются отдельно от исходных файлов; статический HTML, RSS и Telegram не изменяются. Публичная коллекция storyEdits содержит только опубликованные правки. Архив обновляет заголовки максимум первых 100 правок; страницы рассказов всегда запрашивают свою собственную правку. Для отмены используется «Вернуть оригинал». Редактор не позволяет вставлять скрипты, HTML или менять правила безопасности.
+
+## Настройки автоматической публикации Telegram
+
+Добавить внутрь того же `match /databases/{database}/documents`:
+
+```javascript
+match /siteConfig/publishing {
+  // Только безобидные переключатели и интервалы доступны боту для чтения.
+  allow get: if true;
+  allow create, update: if isDiaryAdmin()
+    && request.resource.data.keys().hasAll(['enabled','stories','videos','promos','storyHours','promoHours','updatedAt'])
+    && request.resource.data.keys().hasOnly(['enabled','stories','videos','promos','storyHours','promoHours','updatedAt'])
+    && request.resource.data.enabled is bool
+    && request.resource.data.stories is bool
+    && request.resource.data.videos is bool
+    && request.resource.data.promos is bool
+    && request.resource.data.storyHours is int
+    && request.resource.data.storyHours in [1,2,3,4,6,8,12,24]
+    && request.resource.data.promoHours is int
+    && request.resource.data.promoHours in [2,4,6,8,12,24,48]
+    && request.resource.data.updatedAt == request.time;
+  allow list, delete: if false;
+}
+```
+
+После публикации правил откройте кабинет, сохраните исходные параметры. До первого успешного получения настроек бот продолжает работать по прежнему расписанию. Как только документ считан, бот записывает признак подключения в своё состояние, и при дальнейшей недоступности конфигурации прекращает новые отправки, чтобы пауза не была отменена случайно. Начатая отправка обрабатывается прежним защитным механизмом; остановка не изменяет очередь и не отменяет создание рассказов. Интервалы между текстовыми историями отсчитываются по часовым слотам UTC, а рекомендации — по времени предыдущей рекомендации. Новые видео проверяются независимо от интервала историй. Изменение параметров не запускает отправку вручную, применяется при следующем успешном выполнении.
