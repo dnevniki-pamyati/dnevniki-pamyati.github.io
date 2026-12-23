@@ -119,7 +119,7 @@ def layout(title, description, inner, canonical, cover=""):
         + (f'<meta property="og:image" content="{esc(cover, quote=True)}">' if cover else '')
         + f'<link rel="alternate" type="application/rss+xml" title="{TITLE}" href="{BASE}/dzen.xml"><style>{CSS}</style></head>'
         f'<body><header><div class="head-inner"><a class="brand" href="/">Дневники <em>памяти</em></a><nav aria-label="Основная навигация"><a href="/">Видео</a><a class="active" href="/read/" aria-current="page">Истории</a><a href="{TG}" rel="noopener">Telegram</a><a href="{DZEN}" rel="noopener">Дзен</a></nav></div></header><main>{inner}</main>'
-        f'<footer><div class="footer-inner"><span>© Дневники памяти</span><nav><a href="{YT}">YouTube</a><a href="{TG}">Telegram</a><a href="{DZEN}">Дзен</a></nav></div></footer>{WINTER}</body></html>'
+        f'<footer><div class="footer-inner"><span>© Дневники памяти<br><small>Все права защищены автором.</small></span><nav><a href="{YT}">YouTube</a><a href="{TG}">Telegram</a><a href="{DZEN}">Дзен</a></nav></div></footer>{WINTER}</body></html>'
     )
 
 BOOK = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M32 18c-8-7-18-8-26-4v34c9-4 18-3 26 4 8-7 17-8 26-4V14c-8-4-18-3-26 4zm0 0v34M12 22c5-1 10 0 14 3m12 0c4-3 9-4 14-3M12 31c5-1 10 0 14 3m12 0c4-3 9-4 14-3"/></svg>'
@@ -279,6 +279,7 @@ def main():
     content = content.replace('<a href="#stories">Все истории</a>','<a href="#stories">Видео</a><a href="/read/">Истории</a>',1)
     content = content.replace('<div class="actions"><a class="btn btn-gold"','<div class="actions"><a class="btn btn-outline" href="/read/">Читать рассказы</a><a class="btn btn-gold"',1)
     content = content.replace('<div class="footer-links">',f'<div class="footer-links"><a href="{DZEN}" target="_blank" rel="noopener">Дзен ↗</a>',1)
+    content = content.replace('</span> Дневники памяти</span><div class="footer-links">', '</span> Дневники памяти<br><small>Все права защищены автором.</small></span><div class="footer-links">', 1)
     content = content.replace("</body>", WINTER + "</body>", 1)
     index.write_text(content,encoding="utf-8")
     print(f"Built {len(cards)} story pages and {feed_count} RSS items")
