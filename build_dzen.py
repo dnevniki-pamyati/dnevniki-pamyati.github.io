@@ -25,25 +25,47 @@ ET.register_namespace("media", MEDIA)
 ET.register_namespace("atom", ATOM)
 esc = html.escape
 CLOCK_CSS = """
-.site-clock{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;white-space:nowrap;gap:1px;line-height:1.15;text-align:center;color:var(--gold,#e6bd77);padding:5px 12px;border-left:1px solid var(--line,#39332b);border-right:1px solid var(--line,#39332b)}
+.site-clock{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;width:145px;white-space:nowrap;gap:1px;line-height:1.15;text-align:center;color:var(--gold,#e6bd77);padding:5px 12px;border-left:1px solid var(--line,#39332b);border-right:1px solid var(--line,#39332b)}
 .site-clock[hidden]{display:none!important}
 .site-clock time{font:700 19px/1.2 Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.5px}
 .site-clock small{font:11px/1.2 Arial,sans-serif;color:var(--muted,#b4afa5)}
 @media(max-width:1050px){.header-inner{gap:12px}.header-inner .nav{gap:12px}.site-clock{padding:4px 8px}.site-clock time{font-size:17px}}
 @media(max-width:900px){.header-inner{flex-wrap:wrap;padding-top:8px;padding-bottom:10px}.header-inner .nav{width:100%;justify-content:space-between;flex-wrap:wrap}.header-inner .site-clock,.head-inner .site-clock{margin-left:auto}html{scroll-padding-top:145px}}
-@media(max-width:580px){.header-inner .brand{font-size:clamp(15px,4.2vw,20px);gap:5px}.header-inner .brandmark{width:clamp(44px,13vw,68px);height:46px}.site-clock{padding:4px 6px}.site-clock time{font-size:15px;letter-spacing:0}.site-clock small{font-size:10px}.header-inner .nav{gap:7px}html{scroll-padding-top:168px}}
+@media(max-width:580px){.header-inner .brand{font-size:clamp(15px,4.2vw,20px);gap:5px}.header-inner .brandmark{width:clamp(44px,13vw,68px);height:46px}.site-clock{padding:4px 5px;width:94px}.site-clock time{font-size:15px;letter-spacing:0}.site-clock small{font-size:10px;white-space:normal;max-width:84px;min-height:24px;display:grid;place-items:center}.header-inner .nav{gap:7px}html{scroll-padding-top:168px}}
 """
-CLOCK_HTML = '<div class="site-clock" hidden title="Текущее время в Казахстане (UTC+5)"><time id="site-clock-time"></time><small>Казахстан · UTC+5</small></div>'
+CLOCK_HTML = '<div class="site-clock" hidden title="Мировое время — города меняются каждые 8 секунд"><time id="site-clock-time"></time><small id="site-clock-city">Казахстан</small></div>'
 CLOCK_JS = """<script>
 (function(){
   const clock=document.querySelector('.site-clock');
   const value=document.getElementById('site-clock-time');
-  if(!clock||!value)return;
+  const city=document.getElementById('site-clock-city');
+  if(!clock||!value||!city)return;
+  const zones=[
+    ['Казахстан',null],
+    ['Россия · Москва','Europe/Moscow'],
+    ['Беларусь · Минск','Europe/Minsk'],
+    ['Узбекистан · Ташкент','Asia/Tashkent'],
+    ['Кыргызстан · Бишкек','Asia/Bishkek'],
+    ['Украина · Киев','Europe/Kyiv'],
+    ['Германия · Берлин','Europe/Berlin'],
+    ['Великобритания · Лондон','Europe/London'],
+    ['США · Нью-Йорк','America/New_York'],
+    ['Турция · Стамбул','Europe/Istanbul']
+  ];
+  const formatters=zones.map(([label,zone])=>{
+    if(!zone)return {label,format:now=>new Date(now.getTime()+5*3600000).toISOString().slice(11,19)};
+    try{
+      const formatter=new Intl.DateTimeFormat('ru-RU',{timeZone:zone,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+      return {label,format:now=>formatter.format(now)};
+    }catch{return null}
+  }).filter(Boolean);
+  const start=Date.now();
   function update(){
     const now=new Date();
-    const local=new Date(now.getTime()+5*60*60*1000);
-    value.textContent=local.toISOString().slice(11,19);
+    const item=formatters[Math.floor(Math.max(0,now.getTime()-start)/8000)%formatters.length];
+    value.textContent=item.format(now);
     value.dateTime=now.toISOString();
+    city.textContent=item.label;
   }
   update();
   clock.hidden=false;
