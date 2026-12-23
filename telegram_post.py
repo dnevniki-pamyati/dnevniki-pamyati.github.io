@@ -438,11 +438,13 @@ def confirm_result(result, chat_id):
         raise ApiError("Сообщение отправлено, но подтверждение получателя не совпало.")
     return result["message_id"]
 
-def reserve_and_send(s, chat_id, key, message, slot, fallback=False, story=False, photo=None, caption=None, promo=False):
+def reserve_and_send(s, chat_id, key, message, slot, fallback=False, story=False, photo=None, caption=None, promo=False, planned_story_slot=None):
     # Reserve before either message, stop on ambiguous delivery to avoid duplicates.
     if story:
         s.setdefault("published_stories", []).append(key)
         s["last_story_slot"] = slot
+        if planned_story_slot:
+            s["last_scheduled_story_slot"] = planned_story_slot
     elif promo:
         s.setdefault("promoted_videos", []).append(key)
         s["last_promo_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
@@ -507,7 +509,7 @@ PUBLISHING_CONFIG_URL = (
 )
 PUBLISHING_DEFAULTS = {
     "enabled": True, "stories": True, "videos": True, "promos": True,
-    "storyHours": 1, "promoHours": 4,
+    "storyHours": 1, "promoHours": 4, "storyMode": "interval", "storyTimes": "08:00,19:30",
 }
 STORY_INTERVALS = {1, 2, 3, 4, 6, 8, 12, 24}
 PROMO_INTERVALS = {2, 4, 6, 8, 12, 24, 48}
@@ -528,6 +530,19 @@ def decode_publishing_config(payload):
         if value not in allowed:
             raise ValueError("Unsupported publishing interval")
         parsed[key] = value
+    mode = fields.get("storyMode", {"stringValue": "interval"})["stringValue"]
+    times = fields.get("storyTimes", {"stringValue": PUBLISHING_DEFAULTS["storyTimes"]})["stringValue"]
+    if mode not in {"interval", "times"} or not isinstance(times, str) or len(times) > 143:
+        raise ValueError("Invalid story schedule")
+    parts = times.split(",") if times else []
+    if any(not re.fullmatch(r"(?:[01][0-9]|2[0-3]):(?:00|15|30|45)", part) for part in parts):
+        raise ValueError("Invalid time of day")
+    if len(parts) > 24 or len({part[:2] for part in parts}) != len(parts):
+        raise ValueError("Only one planned story per hour")
+    if mode == "times" and not parts:
+        raise ValueError("Time schedule is empty")
+    parsed["storyMode"] = mode
+    parsed["storyTimes"] = ",".join(sorted(parts))
     return parsed
 
 def load_publishing_config(s):
@@ -561,9 +576,45 @@ def story_interval_due(last_slot, slot, hours):
         # Preserve the existing same-hour protection on malformed legacy data.
         return last_slot != slot
 
+# The project uses Kazakhstan civil time (UTC+5).
+LOCAL_TZ = dt.timezone(dt.timedelta(hours=5))
+EXTRA_SCHEDULE = "0,15,30,45 * * * *"
+
+def planned_story_due(s, now, options):
+    local_now = now.astimezone(LOCAL_TZ)
+    slots = []
+    for day in (local_now.date() - dt.timedelta(days=1), local_now.date()):
+        for raw in options.get("storyTimes", "").split(","):
+            if not raw:
+                continue
+            hour, minute = map(int, raw.split(":"))
+            candidate = dt.datetime.combine(day, dt.time(hour, minute), tzinfo=LOCAL_TZ)
+            if candidate <= local_now:
+                slots.append(candidate)
+    if not slots:
+        return None
+    latest = max(slots)
+    if local_now - latest >= dt.timedelta(minutes=60):
+        return None
+    planned = latest.astimezone(dt.timezone.utc)
+    key = planned.strftime("%Y-%m-%dT%H:%M")
+    if s.get("last_scheduled_story_slot") and s["last_scheduled_story_slot"] >= key:
+        return None
+    # Do not publish a second text story in one hour, including after mode changes.
+    last_hour = s.get("last_story_slot") or ""
+    if last_hour >= planned.strftime("%Y-%m-%dT%H"):
+        return None
+    return key
+
 def main():
     s=load()
     options=load_publishing_config(s)
+    extra_check = os.environ.get("PUBLISH_TRIGGER_SCHEDULE") == EXTRA_SCHEDULE
+    now = dt.datetime.now(dt.timezone.utc)
+    if extra_check and not (options["enabled"] and options["stories"]
+            and options["storyMode"] == "times" and planned_story_due(s, now, options)):
+        print("Дополнительная проверка расписания: сейчас рассказ не запланирован.")
+        return
     if not options["enabled"] and not s.get("pending"):
         print("Новые публикации приостановлены в кабинете автора.")
         return
@@ -578,14 +629,16 @@ def main():
     if not options["enabled"]:
         print("Начатая отправка обработана; новые публикации приостановлены.")
         return
-    update_first_story_footer(s, chat)
+    if not extra_check:
+        update_first_story_footer(s, chat)
     feed=[]
-    if options["videos"] or options["promos"]:
+    if not extra_check and (options["videos"] or options["promos"]):
         try:
             feed=fetch_feed()
         except Exception:
             print("Не удалось проверить новые видео; продолжаю публикацию рассказа.")
-    slot=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H")
+    now=dt.datetime.now(dt.timezone.utc)
+    slot=now.strftime("%Y-%m-%dT%H")
     new=[(vid,title) for date,vid,title in feed if date>CUTOFF and vid not in s["announced"] and vid not in history]
     if options["videos"] and new:
         for vid,title in new:
@@ -598,18 +651,22 @@ def main():
             if len(msg.encode("utf-16-le")) // 2 > 1024:
                 photo = None
             reserve_and_send(s,chat,vid,msg,slot,photo=photo)
-    if options["stories"] and story_interval_due(s.get("last_story_slot"), slot, options["storyHours"]):
+    now=dt.datetime.now(dt.timezone.utc)
+    slot=now.strftime("%Y-%m-%dT%H")
+    planned = planned_story_due(s, now, options) if options["storyMode"] == "times" else None
+    due = bool(planned) if options["storyMode"] == "times" else story_interval_due(s.get("last_story_slot"), slot, options["storyHours"])
+    if options["stories"] and due:
         story = next_story(s, history)
         if story:
             key, message, photo, caption = story
-            reserve_and_send(s,chat,key,message,slot,story=True,photo=photo,caption=caption)
+            reserve_and_send(s,chat,key,message,slot,story=True,photo=photo,caption=caption,planned_story_slot=planned)
         else:
             print("В очереди пока нет новых больших рассказов.")
     elif not options["stories"]:
         print("Отправка новых текстовых рассказов отключена в кабинете автора.")
     else:
         print("Интервал до следующего большого рассказа ещё не истёк.")
-    if options["promos"]:
+    if not extra_check and options["promos"]:
         maybe_promote(s, chat, feed, slot, history, dt.datetime.now(dt.timezone.utc), options["promoHours"])
 
 if __name__=="__main__":
