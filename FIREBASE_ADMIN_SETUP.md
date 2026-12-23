@@ -63,3 +63,43 @@ match /siteVisits/{visitId} {
 ```
 
 Статистика считает одну страницу на браузер в течение дня (UTC+5), только после согласия на сайте. Данные включают псевдонимный UID, код страницы, категорию источника и время; не сохраняются полные адреса переходов и IP-адреса в коллекции. В Firebase Spark действуют лимиты; анонимная статистика может быть неполной и подвержена накрутке. Для защиты от автоматизированных записей следует отдельно настроить Firebase App Check и проверять квоты; не предоставлять пользователям публичные права чтения.
+
+## Дополнительные правила визуального редактора (добавить внутрь match /databases/{database}/documents)
+
+```javascript
+match /siteConfig/editor {
+  allow get: if true;
+  allow create, update: if isDiaryAdmin()
+    && request.resource.data.keys().hasAll(['heroTitle','heroAccent','heroSubtitle','catalogTitle','catalogSubtitle','archiveTitle','archiveSubtitle','telegramTitle','telegramSubtitle','footerText','palette','showTelegram','showPlaylists','updatedAt'])
+    && request.resource.data.keys().hasOnly(['heroTitle','heroAccent','heroSubtitle','catalogTitle','catalogSubtitle','archiveTitle','archiveSubtitle','telegramTitle','telegramSubtitle','footerText','palette','showTelegram','showPlaylists','updatedAt'])
+    && request.resource.data.heroTitle is string && request.resource.data.heroTitle.size() <= 100
+    && request.resource.data.heroAccent is string && request.resource.data.heroAccent.size() <= 100
+    && request.resource.data.heroSubtitle is string && request.resource.data.heroSubtitle.size() <= 300
+    && request.resource.data.catalogTitle is string && request.resource.data.catalogTitle.size() <= 100
+    && request.resource.data.catalogSubtitle is string && request.resource.data.catalogSubtitle.size() <= 200
+    && request.resource.data.archiveTitle is string && request.resource.data.archiveTitle.size() <= 100
+    && request.resource.data.archiveSubtitle is string && request.resource.data.archiveSubtitle.size() <= 250
+    && request.resource.data.telegramTitle is string && request.resource.data.telegramTitle.size() <= 100
+    && request.resource.data.telegramSubtitle is string && request.resource.data.telegramSubtitle.size() <= 250
+    && request.resource.data.footerText is string && request.resource.data.footerText.size() <= 180
+    && request.resource.data.palette in ['gold','rose','sage','blue']
+    && request.resource.data.showTelegram is bool && request.resource.data.showPlaylists is bool
+    && request.resource.data.updatedAt == request.time;
+  allow delete: if isDiaryAdmin();
+  allow list: if false;
+}
+match /storyEdits/{storyId} {
+  allow get: if true;
+  allow list: if request.query.limit <= 100;
+  allow create, update: if isDiaryAdmin()
+    && storyId.matches('[0-9]{8}T[0-9]{2}(-[A-Za-z0-9_-]{1,40})?')
+    && request.resource.data.keys().hasAll(['title','body','updatedAt'])
+    && request.resource.data.keys().hasOnly(['title','body','updatedAt'])
+    && request.resource.data.title is string && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 180
+    && request.resource.data.body is string && request.resource.data.body.size() >= 300 && request.resource.data.body.size() <= 12500
+    && request.resource.data.updatedAt == request.time;
+  allow delete: if isDiaryAdmin();
+}
+```
+
+Изменения текста сохраняются отдельно от исходных файлов; статический HTML, RSS и Telegram не изменяются. Публичная коллекция storyEdits содержит только опубликованные правки. Архив обновляет заголовки максимум первых 100 правок; страницы рассказов всегда запрашивают свою собственную правку. Для отмены используется «Вернуть оригинал». Редактор не позволяет вставлять скрипты, HTML или менять правила безопасности.

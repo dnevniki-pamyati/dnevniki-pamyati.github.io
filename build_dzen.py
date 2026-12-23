@@ -407,7 +407,8 @@ def main():
         nearby = [r for r in sorted_rows if r[0] != slug]
         related_rows = nearby[position:position+2] or nearby[:2]
         related = '<section class="related"><h2>Ещё истории</h2><div class="list">'+''.join(card_for(r) for r in related_rows)+'</div></section>' if related_rows else ''
-        body = f'<div class="read-progress" aria-hidden="true"></div><div class="reader"><nav class="crumb"><a href="/read/">← Все истории</a></nav><article>{meta_for(row)}<h1>{esc(title)}</h1>{tools}{formatted}</article>'+COMMENTS_HTML.replace('__STORY_ID__', esc(slug, quote=True))+related+'</div>'+READER_JS
+        web_formatted = '<p><em>Художественный рассказ</em></p>' + figure + '<div id="story-text">' + article_markup(story) + '</div>' + signature
+        body = f'<div class="read-progress" aria-hidden="true"></div><div class="reader"><nav class="crumb"><a href="/read/">← Все истории</a></nav><article>{meta_for(row)}<h1>{esc(title)}</h1>{tools}{web_formatted}</article>'+COMMENTS_HTML.replace('__STORY_ID__', esc(slug, quote=True))+related+'</div>'+READER_JS
         (read/(slug+".html")).write_text(layout(title,description,body,url,cover),encoding="utf-8")
         cards.append(card_for(row))
         if feed_count >= 100 or title in seen_titles:
