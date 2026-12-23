@@ -114,6 +114,7 @@ def layout(title, description, inner, canonical, cover=""):
     return (
         '<!doctype html><html lang="ru"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#141311">'
+        '<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">'
         f'<title>{esc(title)} — {TITLE}</title><meta name="description" content="{esc(description[:250], quote=True)}">'
         f'<link rel="canonical" href="{esc(canonical, quote=True)}"><meta property="og:title" content="{esc(title, quote=True)}">'
         + (f'<meta property="og:image" content="{esc(cover, quote=True)}">' if cover else '')
@@ -338,6 +339,11 @@ def main():
     read = OUT / "read"
     covers = read / "covers"
     covers.mkdir(parents=True, exist_ok=True)
+    # Reuse the exact homepage favicon for the story archive and every article.
+    homepage = (OUT / 'index.html').read_text(encoding='utf-8')
+    icon = re.search(r'<link rel="icon"[^>]*href="data:image/png;base64,([^"]+)"', homepage)
+    if icon:
+        (OUT / 'favicon.png').write_bytes(base64.b64decode(icon.group(1), validate=True))
     entries = {}
     for path in sorted(SOURCE.glob("*"), key=lambda p: (p.stem, p.suffix != ".json")):
         if path.suffix not in (".json", ".txt") or path.stem in entries:
