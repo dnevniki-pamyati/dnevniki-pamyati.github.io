@@ -617,7 +617,7 @@ def main():
     if extra_check and not s.get("pending"):
         due = (bool(planned_story_due(s, now, options)) if options["storyMode"] == "times"
                else story_interval_due(s.get("last_story_slot"), now.strftime("%Y-%m-%dT%H"), options["storyHours"]))
-        if not (options["enabled"] and options["stories"] and due):
+        if not (options["enabled"] and (options["videos"] or (options["stories"] and due))):
             print("Дополнительная проверка расписания: сейчас рассказ не запланирован.")
             return
     if not options["enabled"] and not s.get("pending"):
@@ -637,11 +637,11 @@ def main():
     if not extra_check:
         update_first_story_footer(s, chat)
     feed=[]
-    if not extra_check and (options["videos"] or options["promos"]):
+    if options["videos"] or (not extra_check and options["promos"]):
         try:
             feed=fetch_feed()
         except Exception:
-            print("Не удалось проверить новые видео; продолжаю публикацию рассказа.")
+            print("::warning::Не удалось проверить новые видео; повтор при следующем запуске.")
     now=dt.datetime.now(dt.timezone.utc)
     slot=now.strftime("%Y-%m-%dT%H")
     new=[(vid,title) for date,vid,title in feed if date>CUTOFF and vid not in s["announced"] and vid not in history]
