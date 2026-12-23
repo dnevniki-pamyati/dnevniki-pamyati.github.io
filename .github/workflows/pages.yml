@@ -28,6 +28,8 @@ jobs:
           mkdir -p _site
           cp index.html feed.js _site/
           python3 update_catalog.py
+      - name: Собрать рассказы и RSS для Дзена
+        run: python3 build_dzen.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
