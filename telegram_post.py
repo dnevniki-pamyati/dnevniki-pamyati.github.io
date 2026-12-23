@@ -24,7 +24,7 @@ CUTOFF = dt.datetime.fromisoformat("2026-12-22T00:00:00+05:00")
 STATE = Path("telegram-state.json")
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
 STORIES = Path("telegram_stories")
-FOOTER = "\n\nБольше интересных рассказов вы можете посмотреть на нашем YouTube-канале и на нашем сайте. Подписывайтесь, чтобы не пропустить новые истории!\n\n🎬 Наш YouTube: https://www.youtube.com/channel/" + YOUTUBE_ID + "\n🌐 Наш сайт: https://dnevniki-pamyati.2bd.net/"
+FOOTER = "\n\nБольше интересных рассказов вы можете посмотреть на нашем YouTube-канале и на нашем сайте. Подписывайтесь, чтобы не пропустить новые истории!\n\n🎬 Наш YouTube: https://www.youtube.com/channel/" + YOUTUBE_ID + "\n🌐 Наш сайт: https://dnevniki-pamyati.github.io/"
 
 GREETINGS = [
     "Здравствуйте, дорогие читатели! Добро пожаловать на наш канал «Дневники памяти».",
