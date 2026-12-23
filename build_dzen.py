@@ -25,17 +25,17 @@ ET.register_namespace("media", MEDIA)
 ET.register_namespace("atom", ATOM)
 esc = html.escape
 CSS = """
-:root{color-scheme:dark;background:#151412;color:#f3eadb;font-family:system-ui,sans-serif}
-*{box-sizing:border-box}body{margin:0;line-height:1.75}a{color:#e8bc70;text-decoration:none}a:hover{text-decoration:underline}
-header,footer{padding:18px max(20px,calc((100vw - 880px)/2));border-bottom:1px solid #3d3528}
-header a{font-weight:700}main{max-width:880px;margin:0 auto;padding:28px 20px 60px}
-h1,h2{font-family:Georgia,serif;line-height:1.22}h1{font-size:clamp(30px,5vw,52px);margin:12px 0 24px}
-h2{margin-top:32px}article p{font-size:19px;margin:1em 0;color:#e8e2d9}
-img{width:100%;height:auto;border-radius:12px;display:block}figure{margin:0 0 22px}
-.meta{font-size:14px;color:#aaa195}nav{display:flex;flex-wrap:wrap;gap:18px}
-.list{display:grid;gap:18px}.card{border-bottom:1px solid #3d3528;padding:12px 0 24px;display:grid;grid-template-columns:160px 1fr;gap:20px}
-.card img{aspect-ratio:16/9;object-fit:cover}.card h2{margin:0;font-size:23px}.card p{margin:8px 0;color:#d0c6b5}
-@media(max-width:600px){.card{grid-template-columns:1fr}.card img{max-width:100%}}
+:root{color-scheme:dark;--bg:#141311;--panel:#1e1c19;--ink:#f6eee1;--muted:#a99f91;--gold:#e4b96c;--line:#39332b;--serif:Georgia,"Times New Roman",serif;--reading-size:19px;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;line-height:1.7}a{color:var(--gold);text-decoration:none}a:hover{color:#ffdc97}button,input,select{font:inherit;color:inherit}button,a,input,select{-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:4px}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+header{position:sticky;top:0;z-index:10;background:#141311f5;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.head-inner,.footer-inner{max-width:1210px;margin:auto;padding:16px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.brand{font-family:var(--serif);font-size:23px;font-weight:700;color:var(--ink);white-space:nowrap}.brand em{font-style:normal;color:var(--gold)}nav{display:flex;align-items:center;flex-wrap:wrap;gap:22px}nav a{font-size:14px;color:var(--muted)}nav a.active{color:var(--gold);font-weight:700}
+main{max-width:1210px;margin:auto;padding:40px 28px 80px}.archive-head{max-width:820px;margin:0 0 32px}.archive-head h1,h1{font-family:var(--serif);font-weight:500;line-height:1.16;letter-spacing:-.035em;font-size:clamp(34px,5.4vw,62px);margin:0 0 14px}.archive-head p{color:var(--muted);max-width:650px;font-size:17px;margin:0}
+.hero-story{display:grid;grid-template-columns:1.2fr 1fr;align-items:stretch;border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:36px;background:var(--panel)}.hero-story .story-image{aspect-ratio:auto;min-height:340px;height:100%}.hero-story .hero-info{padding:36px;display:flex;flex-direction:column;justify-content:center}.hero-info h2{font-family:var(--serif);font-size:clamp(25px,3.5vw,40px);line-height:1.2;margin:12px 0}.hero-info p{color:#d0c7b9;margin:0 0 20px}.hero-info .button{margin-top:20px}.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:650}.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--gold);color:#20180d;padding:11px 18px;border:1px solid transparent;border-radius:9px;font-weight:650;font-size:14px;width:max-content}.button:hover{background:#f3ce8a;color:#20180d}.button.outline{background:transparent;border-color:var(--line);color:var(--ink)}
+.toolbar{display:grid;grid-template-columns:1fr auto;gap:12px;margin:0 0 16px}.search{display:flex;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0 15px;gap:10px}.search svg{width:20px;height:20px;color:var(--muted)}.search input{background:transparent;border:none;outline:none!important;padding:14px 0;width:100%;min-width:0}.search:focus-within{border-color:var(--gold)}select{background:var(--panel);border:1px solid var(--line);padding:0 14px;border-radius:10px;min-height:48px}.count{color:var(--muted);font-size:13px;margin:0 0 20px}
+.list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;transition:transform .2s,border-color .2s}.card:hover{transform:translateY(-3px);border-color:#766043}.story-image{display:block;aspect-ratio:16/9;background:#27241f;overflow:hidden}.story-image img{width:100%;height:100%;object-fit:cover;display:block}.story-image.no-image{display:grid;place-items:center;background:linear-gradient(140deg,#33291c,#1d1a17)}.no-image svg{width:65px;height:65px;color:#b78f50;opacity:.75}.card-body{padding:20px;display:flex;flex-direction:column;flex:1;align-items:flex-start}.meta{font-size:13px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center}.card h2{font:600 24px/1.25 var(--serif);margin:10px 0}.card h2 a,.hero-info h2 a{color:var(--ink)}.card h2 a:hover,.hero-info h2 a:hover{color:var(--gold)}.card p{font-size:14px;line-height:1.65;color:#c6bdaf;margin:0 0 16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.card .read-more{margin-top:auto;font-size:14px;font-weight:650}.empty{padding:28px;text-align:center;color:var(--muted);border:1px solid var(--line);border-radius:12px}.more-wrap{text-align:center;margin:30px 0}
+.reader{max-width:800px;margin:auto}.crumb{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:28px}.reader h1{font-size:clamp(34px,5.1vw,55px);margin:16px 0 24px}.reader article{padding:0 0 30px}.reader article p{font-family:var(--serif);font-size:var(--reading-size);line-height:1.86;margin:1.12em 0;color:#e8e0d2}.reader article p em{font:400 14px/1.6 system-ui;color:var(--muted)}figure{margin:27px 0 30px}figure img{display:block;width:100%;height:auto;border-radius:16px}.reader article>p:first-of-type{margin:10px 0}.reader-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 0 24px;padding:10px 0;border-bottom:1px solid var(--line)}.font-tools{display:flex;gap:8px;align-items:center}.reader-tools button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 14px;color:var(--ink);font-weight:600}.reader-tools button:hover{border-color:var(--gold)}.read-progress{position:fixed;top:0;left:0;width:0;height:3px;background:var(--gold);z-index:11}.related{border-top:1px solid var(--line);padding-top:28px}.related h2{font:500 29px var(--serif)}.related .list{grid-template-columns:repeat(2,minmax(0,1fr))}.related .card h2{font-size:22px}.footer-inner{color:var(--muted);font-size:13px}footer{border-top:1px solid var(--line)}[hidden]{display:none!important}
+@media(max-width:880px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-story{grid-template-columns:1fr}.hero-story .story-image{aspect-ratio:16/9;min-height:0}.hero-story .hero-info{padding:24px}}
+@media(max-width:590px){main{padding:26px 16px 56px}.head-inner,.footer-inner{padding:15px 16px;gap:10px}.brand{font-size:20px}nav{gap:14px}nav a{font-size:13px}.archive-head{margin-bottom:24px}.list,.related .list{grid-template-columns:1fr;gap:16px}.toolbar{grid-template-columns:1fr}.hero-story{margin-bottom:25px}.hero-info h2{font-size:28px}.card h2{font-size:23px}.reader article p{font-size:var(--reading-size);line-height:1.7}.reader h1{font-size:34px}.reader-tools{margin-bottom:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}.card:hover{transform:none}}
 """
 def add(node, tag, val, **attrs):
     result = ET.SubElement(node, tag, attrs)
@@ -48,15 +48,56 @@ def article_markup(text):
 def layout(title, description, inner, canonical, cover=""):
     return (
         '<!doctype html><html lang="ru"><head><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#141311">'
         f'<title>{esc(title)} — {TITLE}</title><meta name="description" content="{esc(description[:250], quote=True)}">'
         f'<link rel="canonical" href="{esc(canonical, quote=True)}"><meta property="og:title" content="{esc(title, quote=True)}">'
         + (f'<meta property="og:image" content="{esc(cover, quote=True)}">' if cover else '')
         + f'<link rel="alternate" type="application/rss+xml" title="{TITLE}" href="{BASE}/dzen.xml"><style>{CSS}</style></head>'
-        f'<body><header><nav><a href="/">Дневники памяти</a><a href="/read/">Читать рассказы</a>'
-        f'<a href="{DZEN}">Дзен</a></nav></header><main>{inner}</main>'
-        f'<footer><nav><a href="{YT}">Наш YouTube</a><a href="{TG}">Telegram</a><a href="{DZEN}">Дзен</a></nav></footer></body></html>'
+        f'<body><header><div class="head-inner"><a class="brand" href="/">Дневники <em>памяти</em></a><nav aria-label="Основная навигация"><a href="/">Видео</a><a class="active" href="/read/" aria-current="page">Истории</a><a href="{TG}" rel="noopener">Telegram</a><a href="{DZEN}" rel="noopener">Дзен</a></nav></div></header><main>{inner}</main>'
+        f'<footer><div class="footer-inner"><span>© Дневники памяти</span><nav><a href="{YT}">YouTube</a><a href="{TG}">Telegram</a><a href="{DZEN}">Дзен</a></nav></div></footer></body></html>'
     )
+
+BOOK = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M32 18c-8-7-18-8-26-4v34c9-4 18-3 26 4 8-7 17-8 26-4V14c-8-4-18-3-26 4zm0 0v34M12 22c5-1 10 0 14 3m12 0c4-3 9-4 14-3M12 31c5-1 10 0 14 3m12 0c4-3 9-4 14-3"/></svg>'
+
+def date_label(date):
+    return date.astimezone(dt.timezone(dt.timedelta(hours=5))).strftime("%d.%m.%Y")
+
+def reading_time(text):
+    return max(1, (len(text.split())+189)//190)
+
+def cover_for(row):
+    slug,date,title,description,story,image,ext,mime = row
+    return BASE+"/read/covers/"+slug+"."+ext if image else ""
+
+def thumbnail(row, eager=False):
+    slug,date,title,description,story,image,ext,mime = row
+    cover = cover_for(row)
+    if cover:
+        return f'<a class="story-image" href="{slug}.html" aria-label="{esc(title, quote=True)}"><img loading="{"eager" if eager else "lazy"}" decoding="async" src="{cover}" alt=""></a>'
+    return f'<a class="story-image no-image" href="{slug}.html" aria-label="{esc(title, quote=True)}">{BOOK}</a>'
+
+def meta_for(row):
+    _,date,_,_,story,*_ = row
+    return f'<div class="meta"><time datetime="{date.isoformat()}">{date_label(date)}</time><span aria-hidden="true">·</span><span>{reading_time(story)} мин чтения</span></div>'
+
+def card_for(row):
+    slug,date,title,description,story,*_ = row
+    return f'<article class="card" data-date="{date.isoformat()}">{thumbnail(row)}<div class="card-body">{meta_for(row)}<h2><a href="{slug}.html">{esc(title)}</a></h2><p>{esc(description[:250])}</p><a class="read-more" href="{slug}.html" aria-label="Читать: {esc(title, quote=True)}">Читать рассказ →</a></div></article>'
+
+def hero_for(row):
+    slug,date,title,description,*_ = row
+    return f'<section class="hero-story">{thumbnail(row,True)}<div class="hero-info"><span class="eyebrow">Свежая история</span><h2><a href="{slug}.html">{esc(title)}</a></h2><p>{esc(description[:300])}</p>{meta_for(row)}<a class="button" href="{slug}.html">Читать рассказ →</a></div></section>'
+
+ARCHIVE_JS = """
+<script>
+(()=>{const list=document.querySelector('.list'),cards=[...list.querySelectorAll('.card')],search=document.querySelector('#story-search'),sort=document.querySelector('#story-sort'),more=document.querySelector('#show-more'),count=document.querySelector('#story-count'),empty=document.querySelector('#story-empty'),hero=document.querySelector('.hero-story');let limit=12;function render(){const q=search.value.trim().toLocaleLowerCase('ru-RU');const ordered=sort.value==='old'?[...cards].reverse():cards;const matches=ordered.filter(c=>c.querySelector('.card-body').textContent.toLocaleLowerCase('ru-RU').includes(q));const visible=new Set(matches.slice(0,limit));for(const c of ordered){list.append(c);c.hidden=!visible.has(c)}count.textContent='Найдено рассказов: '+matches.length;empty.hidden=matches.length!==0;more.hidden=matches.length<=limit;if(hero)hero.hidden=!!q||sort.value==='old'}search.addEventListener('input',()=>{limit=12;render()});sort.addEventListener('change',()=>{limit=12;render()});more.addEventListener('click',()=>{limit+=12;render()});render()})();
+</script>
+"""
+READER_JS = """
+<script>
+(()=>{let size=19;const root=document.documentElement,up=document.querySelector('#font-up'),down=document.querySelector('#font-down'),share=document.querySelector('#share'),progress=document.querySelector('.read-progress');function resize(delta){size=Math.max(16,Math.min(28,size+delta));root.style.setProperty('--reading-size',size+'px');down.disabled=size<=16;up.disabled=size>=28}up.onclick=()=>resize(1);down.onclick=()=>resize(-1);share.onclick=async()=>{try{if(navigator.share){await navigator.share({title:document.title,url:location.href});return}await navigator.clipboard.writeText(location.href);share.textContent='Ссылка скопирована'}catch(e){if(e.name!=='AbortError')share.textContent='Скопируйте адрес страницы'}};function scroll(){const article=document.querySelector('.reader article'),end=article.offsetTop+article.offsetHeight-window.innerHeight;const v=end>0?Math.min(100,Math.max(0,100*window.scrollY/end)):100;progress.style.width=v+'%'}addEventListener('scroll',scroll,{passive:true});addEventListener('resize',scroll);scroll()})();
+</script>
+"""
 
 def parse(path):
     match = re.fullmatch(r"(\d{8}T\d{2})(?:-[A-Za-z0-9_-]+)?", path.stem)
@@ -119,7 +160,8 @@ def main():
     cards = []
     feed_count = 0
     seen_titles = set()
-    for slug,date,title,description,story,image,ext,mime in sorted_rows:
+    for position,row in enumerate(sorted_rows):
+        slug,date,title,description,story,image,ext,mime = row
         url = BASE+"/read/"+slug+".html"
         cover = ""
         figure = ""
@@ -131,10 +173,13 @@ def main():
         # Full text on the page and in the corresponding RSS entry.
         signature = f'<p>Больше историй: <a href="{YT}">YouTube</a> · <a href="{TG}">Telegram</a> · <a href="{BASE}/">Наш сайт</a>.</p>'
         formatted = '<p><em>Художественный рассказ</em></p>' + figure + article_markup(story) + signature
-        body = f'<article><h1>{esc(title)}</h1><p class="meta"><time datetime="{date.isoformat()}">{date.astimezone(dt.timezone(dt.timedelta(hours=5))).strftime("%d.%m.%Y %H:%M")}</time></p>{formatted}</article>'
+        tools = '<div class="reader-tools"><div class="font-tools"><span class="meta">Размер текста</span><button id="font-down" type="button" aria-label="Уменьшить текст">А−</button><button id="font-up" type="button" aria-label="Увеличить текст">А+</button></div><button id="share" type="button">Поделиться</button></div>'
+        nearby = [r for r in sorted_rows if r[0] != slug]
+        related_rows = nearby[position:position+2] or nearby[:2]
+        related = '<section class="related"><h2>Ещё истории</h2><div class="list">'+''.join(card_for(r) for r in related_rows)+'</div></section>' if related_rows else ''
+        body = f'<div class="read-progress" aria-hidden="true"></div><div class="reader"><nav class="crumb"><a href="/read/">← Все истории</a></nav><article>{meta_for(row)}<h1>{esc(title)}</h1>{tools}{formatted}</article>{related}</div>'+READER_JS
         (read/(slug+".html")).write_text(layout(title,description,body,url,cover),encoding="utf-8")
-        thumb = f'<a href="{slug}.html"><img loading="lazy" src="{cover}" alt=""></a>' if cover else ""
-        cards.append(f'<div class="card">{thumb}<div><h2><a href="{slug}.html">{esc(title)}</a></h2><p>{esc(description[:250])}</p></div></div>')
+        cards.append(card_for(row))
         if feed_count >= 100 or title in seen_titles:
             continue
         item = ET.SubElement(channel,"item")
@@ -156,14 +201,17 @@ def main():
         seen_titles.add(title)
     if not sorted_rows:
         raise RuntimeError("No valid public stories found")
-    archive = '<h1>Читать истории</h1><p>Оригинальные художественные рассказы.</p><div class="list">'+"".join(cards)+"</div>"
+    archive = ('<section class="archive-head"><h1>Истории, которые остаются с нами</h1><p>Рассказы о жизни, любви и судьбах людей. Выберите историю для чтения.</p></section>'
+        + hero_for(sorted_rows[0])
+        + '<div class="toolbar"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg><input id="story-search" type="search" placeholder="Поиск по названию и сюжету" aria-label="Поиск рассказов"></label><select id="story-sort" aria-label="Сортировка"><option value="new">Сначала новые</option><option value="old">Сначала старые</option></select></div>'
+        + f'<p class="count" id="story-count" aria-live="polite">Рассказов: {len(cards)}</p><div class="list">'+"".join(cards)+'</div><div id="story-empty" class="empty" hidden>Ничего не найдено. Попробуйте другой запрос.</div><div class="more-wrap"><button id="show-more" class="button outline" type="button" hidden>Показать ещё</button></div>'+ARCHIVE_JS)
     (read/"index.html").write_text(layout("Читать истории","Архив оригинальных рассказов",archive,BASE+"/read/"),encoding="utf-8")
     ET.indent(rss,space="  ")
     ET.ElementTree(rss).write(OUT/"dzen.xml",encoding="utf-8",xml_declaration=True)
     index = OUT/"index.html"
     content = index.read_text(encoding="utf-8")
     content = content.replace("</head>",f'<link rel="alternate" type="application/rss+xml" title="{TITLE}" href="{BASE}/dzen.xml"></head>',1)
-    content = content.replace('<a href="#stories">Все истории</a>','<a href="#stories">Все истории</a><a href="/read/">Читать</a>',1)
+    content = content.replace('<a href="#stories">Все истории</a>','<a href="#stories">Видео</a><a href="/read/">Истории</a>',1)
     content = content.replace('<div class="actions"><a class="btn btn-gold"','<div class="actions"><a class="btn btn-outline" href="/read/">Читать рассказы</a><a class="btn btn-gold"',1)
     content = content.replace('<div class="footer-links">',f'<div class="footer-links"><a href="{DZEN}" target="_blank" rel="noopener">Дзен ↗</a>',1)
     index.write_text(content,encoding="utf-8")
