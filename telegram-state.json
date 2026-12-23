@@ -9,7 +9,8 @@
     "sha256": "8c7b3a683da83add150c7552c3a0069e66dfcf8185cf5091907945b5ce4a18a8",
     "photo_message_id": 16,
     "part_message_ids": [
-      17
+      17,
+      18
     ],
     "owner_verified_resume_used": true
   },
