@@ -27,36 +27,54 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html feed.js _site/
-          python3 update_catalog.py
+          python3 update_catalog.py || echo 'YouTube refresh unavailable; using checked-in catalogue.'
       - name: Собрать рассказы и RSS для Дзена
-        run: python3 build_dzen.py
-      - name: Перенаправить главную и каталог на новый адрес
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import html
-          target = 'https://vasilevvictor96-crypto.github.io'
-          pages = {'index.html': '/', 'read/index.html': '/read/'}
-          for name, suffix in pages.items():
-              path = Path('_site') / name
+          p = Path('build_dzen.py')
+          doc = p.read_text(encoding='utf-8')
+          doc = doc.replace('https://dnevniki-pamyati.2bd.net', 'https://dnevniki-pamyati.github.io')
+          doc = doc.replace('https://vasilevvictor96-crypto.github.io/privacy.html', '/privacy.html')
+          p.write_text(doc, encoding='utf-8')
+          PY
+          python3 build_dzen.py
+          test -s _site/index.html
+          test -s _site/read/index.html
+          test -s _site/favicon.png
+          ! grep -qi 'http-equiv="refresh"' _site/index.html
+          ! grep -qi 'http-equiv="refresh"' _site/read/index.html
+      - name: Подготовить AdSense и сведения о конфиденциальности
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          site = Path('_site')
+          publisher = 'pub-5972891360078834'
+          tag = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-' + publisher + '" crossorigin="anonymous"></script>'
+          link = '<a href="/privacy.html">Конфиденциальность</a>'
+          count = 0
+          for path in sorted(site.rglob('*.html')):
               doc = path.read_text(encoding='utf-8')
-              url = target + suffix
-              refresh = '<meta http-equiv="refresh" content="0; url=' + html.escape(url, quote=True) + '">'
-              doc = doc.replace('</head>', refresh + '\n</head>', 1)
-              fallback = '<div style="padding:16px;text-align:center;background:#1b1813;color:#f3eadb">Наш сайт переехал. <a style="color:#e4b96c" href="' + url + '">Перейти на новый адрес →</a></div>'
-              import re
-              doc = re.sub(r'(<body\b[^>]*>)', lambda m: m.group(1)+fallback, doc, count=1, flags=re.I)
-              path.write_text(doc, encoding='utf-8')
-          # Keep every old article available while the mirror is catching up.
-          for path in Path('_site/read').glob('*.html'):
-              if path.name == 'index.html':
-                  continue
-              doc = path.read_text(encoding='utf-8')
-              url = target + '/read/' + path.name
-              banner = '<div style="max-width:800px;margin:0 auto 18px;padding:12px 16px;border:1px solid #39332b;border-radius:10px"><a href="' + html.escape(url, quote=True) + '">Эту историю также можно прочитать на новом сайте →</a></div>'
-              doc = doc.replace('<main>', '<main>'+banner, 1)
-              path.write_text(doc, encoding='utf-8')
-          print('Redirected old homepage and story catalogue; kept article sources and RSS intact.')
+              if '</head>' not in doc:
+                  raise RuntimeError('Missing head: ' + str(path))
+              if 'adsbygoogle.js?client=ca-' not in doc:
+                  doc = doc.replace('</head>', tag+'\n</head>',1)
+              if '</footer>' in doc and 'href="/privacy.html"' not in doc:
+                  if '<div class="footer-links">' in doc:
+                      doc = doc.replace('<div class="footer-links">','<div class="footer-links">'+link,1)
+                  else:
+                      before, sep, after = doc.rpartition('</nav></div></footer>')
+                      doc = before+link+sep+after if sep else doc.replace('</footer>',link+'</footer>',1)
+              path.write_text(doc,encoding='utf-8')
+              count += 1
+          (site/'ads.txt').write_text('google.com, '+publisher+', DIRECT, f08c47fec0942fa0\n',encoding='utf-8')
+          policy = '''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Конфиденциальность — Дневники памяти</title><link rel="icon" type="image/png" href="/favicon.png"><style>body{margin:0;background:#151412;color:#eee6da;font:17px/1.7 system-ui,sans-serif}main{max-width:800px;margin:auto;padding:32px 20px 64px}a{color:#e4b96c}h1,h2{font-family:Georgia,serif;line-height:1.25}h1{font-size:36px}h2{font-size:25px}</style></head><body><main><nav><a href="/">Дневники памяти</a> · <a href="/read/">Истории</a></nav><h1>Конфиденциальность</h1><p>Информация относится к сайту dnevniki-pamyati.github.io. Обновлено 23 декабря 2026 года.</p><h2>Посещение сайта</h2><p>На сайте доступны художественные рассказы и каталог видео. Для чтения не нужна регистрация. Сайт размещён на GitHub Pages; при загрузке страниц хостинг может обрабатывать технические данные, такие как IP-адрес, сведения о браузере и запросы к серверу. Подробнее: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">политика GitHub</a>.</p><h2>Реклама и файлы cookie</h2><p>На страницах подключён код Google AdSense. При показе рекламы Google и его рекламные партнёры могут использовать файлы cookie, локальное хранилище, IP-адрес, сведения об устройстве и посещениях для выбора объявлений, измерения показов и предотвращения злоупотреблений. Персонализация зависит от настроек и согласия посетителя, когда оно необходимо. Подробнее о том, <a href="https://policies.google.com/technologies/partner-sites?hl=ru">как Google использует данные на сайтах партнёров</a>. Настройки персонализации можно изменить в <a href="https://myadcenter.google.com/">центре рекламы Google</a>, а cookie — в настройках браузера.</p><h2>Комментарии</h2><p>Если вы оставляете комментарий, его текст и указанный вами псевдоним, технический идентификатор гостевой сессии и время отправки хранятся в Google Firebase (Cloud Firestore и Firebase Authentication). Электронная почта и пароль для комментариев не требуются. После одобрения текст, псевдоним и время отправки становятся общедоступными. Не размещайте личные данные или сведения о третьих лицах. Для удаления комментария обратитесь к автору проекта через официальные страницы. Firebase может сохранять технические данные и идентификатор сессии в браузере. Подробнее: <a href="https://firebase.google.com/support/privacy">Конфиденциальность Firebase</a>.</p><h2>Видео и сторонние ссылки</h2><p>При просмотре встроенного видео YouTube, а также при переходе в Telegram, Дзен или на другие сайты обработка данных определяется правилами этих сервисов. <a href="https://policies.google.com/privacy?hl=ru">Политика конфиденциальности Google и YouTube</a>.</p><h2>О проекте</h2><p>Дневники памяти — проект оригинальных художественных рассказов. Официальные страницы: <a href="https://www.youtube.com/channel/UCqu_KIcRv6eACRm7KANhc5Q">YouTube</a>, <a href="https://t.me/dnevniki_pamyati_stories">Telegram</a>, <a href="https://dzen.ru/id/693928dbfd167b4d53a855ba">Дзен</a>. Для вопросов используйте доступные способы связи на официальных страницах проекта.</p><p><a href="/read/">Вернуться к рассказам</a></p></main></body></html>'''
+          from build_dzen import SOCIAL_CSS, SOCIAL_HEADER, SOCIAL_FOOTER
+          policy = policy.replace('</style>', SOCIAL_CSS+'</style>',1).replace('</nav>', ' '+SOCIAL_HEADER+'</nav>',1).replace('</main>', '<footer style="border-top:1px solid #39332b;padding-top:24px">'+SOCIAL_FOOTER+'</footer></main>',1)
+          (site/'privacy.html').write_text(policy,encoding='utf-8')
+          assert all(p.read_text(encoding='utf-8').count('class="social-link"') == 6 for p in site.rglob('*.html'))
+          assert tag in (site/'index.html').read_text(encoding='utf-8')
+          print('AdSense code added to',count,'content pages; ads.txt and privacy page generated')
           PY
       - uses: actions/upload-pages-artifact@v3
         with:
