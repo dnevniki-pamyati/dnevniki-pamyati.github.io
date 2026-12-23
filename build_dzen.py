@@ -204,7 +204,7 @@ def main():
     archive = ('<section class="archive-head"><h1>Истории, которые остаются с нами</h1><p>Рассказы о жизни, любви и судьбах людей. Выберите историю для чтения.</p></section>'
         + hero_for(sorted_rows[0])
         + '<div class="toolbar"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg><input id="story-search" type="search" placeholder="Поиск по названию и сюжету" aria-label="Поиск рассказов"></label><select id="story-sort" aria-label="Сортировка"><option value="new">Сначала новые</option><option value="old">Сначала старые</option></select></div>'
-        + f'<p class="count" id="story-count" aria-live="polite">Рассказов: {len(cards)}</p><div class="list">'+"".join(cards)+'</div><div id="story-empty" class="empty" hidden>Ничего не найдено. Попробуйте другой запрос.</div><div class="more-wrap"><button id="show-more" class="button outline" type="button" hidden>Показать ещё</button></div>'+ARCHIVE_JS)
+        + f'<p class="count" id="story-count" aria-live="polite" hidden>Рассказов: {len(cards)}</p><div class="list">'+"".join(cards)+'</div><div id="story-empty" class="empty" hidden>Ничего не найдено. Попробуйте другой запрос.</div><div class="more-wrap"><button id="show-more" class="button outline" type="button" hidden>Показать ещё</button></div>'+ARCHIVE_JS)
     (read/"index.html").write_text(layout("Читать истории","Архив оригинальных рассказов",archive,BASE+"/read/"),encoding="utf-8")
     ET.indent(rss,space="  ")
     ET.ElementTree(rss).write(OUT/"dzen.xml",encoding="utf-8",xml_declaration=True)
