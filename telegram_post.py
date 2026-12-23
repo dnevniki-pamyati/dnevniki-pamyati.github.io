@@ -40,6 +40,9 @@ class ApiError(Exception): pass
 class RetryableSendError(ApiError): pass
 class RecoveryNeedsReview(RuntimeError): pass
 
+STORY_PART_DELAY_SECONDS = 180
+STORY_IMMEDIATE_MESSAGES = 2
+
 def definitely_unsent(error):
     return ((isinstance(error, urllib.error.HTTPError) and error.code == 429)
             or (isinstance(error, urllib.error.URLError)
@@ -311,29 +314,59 @@ def send_story_remaining(s, chat_id, messages, photo, caption):
         # fact so the next run can retry even with protected channel history.
         pending = s["pending"]
         pending["retry_proven_unsent"] = True
+        pending.pop("in_flight", None)
         pending["safe_retry_count"] = pending.get("safe_retry_count", 0) + 1
         persist(s, "Record definitely undelivered Telegram request")
         raise
+
+def story_checkpoint(s, message):
+    pending = s["pending"]
+    pending.pop("in_flight", None)
+    pending.pop("retry_proven_unsent", None)
+    pending.pop("safe_retry_count", None)
+    pending["last_confirmed_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
+    persist(s, message)
+
+def story_send_intent(s, kind, index=None):
+    pending = s["pending"]
+    pending["in_flight"] = {"kind": kind, "index": index,
+                            "started_at": dt.datetime.now(dt.timezone.utc).isoformat()}
+    persist(s, "Record Telegram story send intent")
+
+def wait_for_story_message(pending):
+    confirmed = len(pending.get("part_message_ids", [])) + bool(pending.get("photo_message_id"))
+    if confirmed < STORY_IMMEDIATE_MESSAGES:
+        return
+    try:
+        last = dt.datetime.fromisoformat(pending["last_confirmed_at"])
+        remaining = STORY_PART_DELAY_SECONDS - (dt.datetime.now(dt.timezone.utc) - last).total_seconds()
+    except (KeyError, ValueError, TypeError):
+        remaining = STORY_PART_DELAY_SECONDS
+    remaining = min(STORY_PART_DELAY_SECONDS, max(0, remaining))
+    if remaining:
+        print(f"Пауза перед следующей частью: {remaining:.0f} с.", flush=True)
+        time.sleep(remaining)
 
 def _send_story_remaining(s, chat_id, messages, photo, caption):
     pending = s["pending"]
     ids = pending.setdefault("part_message_ids", [])
     reply_id = ids[-1] if ids else pending.get("photo_message_id")
     if photo and not pending.get("photo_message_id"):
+        story_send_intent(s, "photo")
         reply_id = confirm_result(api_photo(chat_id, photo, caption), chat_id)
         pending["photo_message_id"] = reply_id
-        pending.pop("safe_retry_count", None)
-        persist(s, "Confirm Telegram story illustration")
-        print("Иллюстрация подтверждена Telegram:", reply_id)
+        story_checkpoint(s, "Confirm Telegram story illustration")
+        print("Иллюстрация подтверждена Telegram:", reply_id, flush=True)
     for i in range(len(ids), len(messages)):
+        wait_for_story_message(pending)
         fields = {"chat_id": chat_id, "text": messages[i], "link_preview_options": {"is_disabled": True}}
         if reply_id:
             fields["reply_parameters"] = {"message_id": reply_id}
+        story_send_intent(s, "part", i)
         reply_id = confirm_result(api("sendMessage", fields), chat_id)
         ids.append(reply_id)
-        pending.pop("safe_retry_count", None)
-        persist(s, f"Confirm Telegram story part {i+1}")
-        print(f"Часть {i+1}/{len(messages)} подтверждена Telegram:", reply_id)
+        story_checkpoint(s, f"Confirm Telegram story part {i+1}")
+        print(f"Часть {i+1}/{len(messages)} подтверждена Telegram:", reply_id, flush=True)
     finish_publication(s, reply_id)
 
 def recover_pending(s, chat_id, history):
@@ -369,6 +402,35 @@ def recover_pending(s, chat_id, history):
         s["last_story_slot"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H")
         persist(s, "Reserve retry of definitely undelivered story message")
         send_story_remaining(s, chat_id, messages, photo, caption)
+        return
+    # New reservations have a durable checkpoint before every individual send.
+    # Between confirmed messages no request is in progress, so a restart is safe
+    # even when the channel history cannot be read. Ambiguous requests are
+    # reconciled only by a positive match; absence in public history is not proof.
+    if pending.get("checkpoint_version") == 2:
+        flight = pending.get("in_flight")
+        if flight:
+            anchor = ids[-1] if ids else (pending.get("photo_message_id") or s.get("last_message_id") or 0)
+            if flight.get("kind") == "photo" and photo and not pending.get("photo_message_id") and not ids:
+                expected_text = normalize_message(caption)
+            elif flight.get("kind") == "part" and flight.get("index") == len(ids):
+                expected_text = normalize_message(messages[len(ids)])
+            else:
+                raise RecoveryNeedsReview("Непоследовательная отметка отправки.")
+            matches = [mid for mid, value in visible_messages(history).items()
+                       if mid > anchor and value == expected_text]
+            if len(matches) != 1:
+                raise RecoveryNeedsReview("Нельзя подтвердить результат последнего запроса Telegram; повтор исключён.")
+            if flight["kind"] == "photo":
+                pending["photo_message_id"] = matches[0]
+            else:
+                ids.append(matches[0])
+            story_checkpoint(s, "Reconcile confirmed Telegram story message")
+        if len(ids) == len(messages):
+            finish_publication(s, ids[-1])
+        else:
+            print("Продолжаю рассказ с сохранённой отметки:", key, "подтверждено частей:", len(ids))
+            send_story_remaining(s, chat_id, messages, photo, caption)
         return
     visible = visible_messages(history)
     anchor = ids[-1] if ids else pending.get("photo_message_id", s.get("last_message_id"))
@@ -453,6 +515,8 @@ def reserve_and_send(s, chat_id, key, message, slot, fallback=False, story=False
     s["last_slot"]=slot
     payload = "\n\n".join(message) if story else message
     s["pending"]={"key":key,"sha256":hashlib.sha256(payload.encode()).hexdigest()}
+    if story:
+        s["pending"].update({"checkpoint_version": 2, "reserved_at": dt.datetime.now(dt.timezone.utc).isoformat(), "part_message_ids": []})
     persist(s,"Reserve Telegram publication")
     if story:
         send_story_remaining(s, chat_id, message, photo, caption)
