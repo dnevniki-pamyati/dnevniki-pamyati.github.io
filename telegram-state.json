@@ -7,7 +7,9 @@
   "last_slot": "2026-12-23T10",
   "pending": {
     "key": "20261223T03.json",
-    "sha256": "5f21c0c3fbec17ecd78eb906ce24ad1414ba4f655f70402142378986a30a9564"
+    "sha256": "5f21c0c3fbec17ecd78eb906ce24ad1414ba4f655f70402142378986a30a9564",
+    "part_message_ids": [],
+    "photo_message_id": 49
   },
   "last_message_id": 48,
   "published_stories": [
