@@ -85,6 +85,44 @@ service cloud.firestore {
       allow list, delete: if false;
     }
 
+    // Public totals contain only a count; per-browser receipts are private.
+    function validViewStory(storyId) {
+      return storyId.matches('^[0-9]{8}T[0-9]{2}(-[A-Za-z0-9_-]{1,40})?$');
+    }
+    function anonymousVisitor() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+    match /storyViews/{storyId} {
+      function pairedReceipt() {
+        return anonymousVisitor()
+          && validViewStory(storyId)
+          && request.resource.data.keys().hasAll(['count'])
+          && request.resource.data.keys().hasOnly(['count'])
+          && request.resource.data.count is int
+          && getAfter(/databases/$(database)/documents/storyViewReceipts/$(request.auth.uid)/stories/$(storyId)).data.at == request.time;
+      }
+      allow get: if validViewStory(storyId);
+      allow list, delete: if false;
+      allow create: if pairedReceipt() && request.resource.data.count == 1;
+      allow update: if pairedReceipt() && request.resource.data.count == resource.data.count + 1;
+    }
+    match /storyViewReceipts/{uid}/stories/{storyId} {
+      function pairedIncrement() {
+        let total = /databases/$(database)/documents/storyViews/$(storyId);
+        return anonymousVisitor() && request.auth.uid == uid
+          && validViewStory(storyId)
+          && request.resource.data.keys().hasAll(['at'])
+          && request.resource.data.keys().hasOnly(['at'])
+          && request.resource.data.at == request.time
+          && getAfter(total).data.count == (exists(total) ? get(total).data.count + 1 : 1);
+      }
+      allow read, delete: if false;
+      allow create: if pairedIncrement();
+      allow update: if pairedIncrement()
+        && request.time >= resource.data.at + duration.value(86400, 's');
+    }
+
     match /siteVisits/{visitId} {
       allow create: if request.auth != null
         && request.auth.token.firebase.sign_in_provider == 'anonymous'
