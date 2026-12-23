@@ -1,0 +1,136 @@
+{
+  "checkedAt": "2026-12-23T11:06:23.556584+00:00",
+  "checks": [
+    {
+      "path": "/",
+      "ok": true,
+      "http": 200,
+      "ms": 142
+    },
+    {
+      "path": "/read/",
+      "ok": true,
+      "http": 200,
+      "ms": 103
+    },
+    {
+      "path": "/admin.html",
+      "ok": true,
+      "http": 200,
+      "ms": 29
+    },
+    {
+      "path": "/dzen.xml",
+      "ok": true,
+      "http": 200,
+      "ms": 137
+    }
+  ],
+  "queue": [
+    {
+      "file": "20261223T07.json",
+      "title": "В день продажи квартиры покупательница назвала покойного хозяина папой",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261223T06.json",
+      "title": "Она обвинила ученика в краже и выгнала его. Через пятнадцать лет он снова пришёл в её мастерскую",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261223T05.json",
+      "title": "На кухне свекрови стояли две тарелки, хотя она жила одна",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261223T03.json",
+      "title": "В библиотеке ей показали читательский билет покойного мужа. Но книги брал не он",
+      "status": "recorded",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261223T02.json",
+      "title": "Соседка оставила ей собаку на неделю. Через три месяца вернулась за ней",
+      "status": "recorded",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261223T00.json",
+      "title": "Сын назвал мать чужой женщиной перед коллегами. Вскоре она получила неожиданное приглашение",
+      "status": "recorded",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261222T22.json",
+      "title": "В столовой она узнала подругу, которую предала двадцать лет назад",
+      "status": "recorded",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261222T21.json",
+      "title": "В последний рабочий день водитель автобуса обнаружил в кабине чужую записку",
+      "status": "recorded",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261222T20.json",
+      "title": "Сестра отказалась делить материнскую квартиру. Тогда Вера открыла тетрадь с расходами",
+      "status": "recorded",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261222T19.json",
+      "title": "На школьном собрании отец узнал, почему дочь больше не просит его приехать",
+      "status": "recorded",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261222T18.json",
+      "title": "Муж продал её швейную машинку без спроса. На следующий день к нему пришёл покупатель",
+      "status": "recorded",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261222T17.json",
+      "title": "Красная варежка на подоконнике",
+      "status": "recorded",
+      "parts": 1,
+      "image": true
+    },
+    {
+      "file": "20261222T16-seed.txt",
+      "title": "Конверт, который отец просил не открывать",
+      "status": "recorded",
+      "parts": 1,
+      "image": false
+    }
+  ],
+  "workflows": {
+    "pages": {
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-23T11:06:22Z",
+      "id": 51316749458
+    },
+    "telegram": {
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-23T10:22:23Z",
+      "id": 51308342060
+    }
+  }
+}
