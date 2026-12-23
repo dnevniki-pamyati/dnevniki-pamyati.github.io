@@ -24,6 +24,34 @@ ET.register_namespace("content", CONTENT)
 ET.register_namespace("media", MEDIA)
 ET.register_namespace("atom", ATOM)
 esc = html.escape
+CLOCK_CSS = """
+.site-clock{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;white-space:nowrap;gap:1px;line-height:1.15;text-align:center;color:var(--gold,#e6bd77);padding:5px 12px;border-left:1px solid var(--line,#39332b);border-right:1px solid var(--line,#39332b)}
+.site-clock[hidden]{display:none!important}
+.site-clock time{font:700 19px/1.2 Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.site-clock small{font:11px/1.2 Arial,sans-serif;color:var(--muted,#b4afa5)}
+@media(max-width:1050px){.header-inner{gap:12px}.header-inner .nav{gap:12px}.site-clock{padding:4px 8px}.site-clock time{font-size:17px}}
+@media(max-width:900px){.header-inner{flex-wrap:wrap;padding-top:8px;padding-bottom:10px}.header-inner .nav{width:100%;justify-content:space-between;flex-wrap:wrap}.header-inner .site-clock,.head-inner .site-clock{margin-left:auto}html{scroll-padding-top:145px}}
+@media(max-width:580px){.header-inner .brand{font-size:clamp(15px,4.2vw,20px);gap:5px}.header-inner .brandmark{width:clamp(44px,13vw,68px);height:46px}.site-clock{padding:4px 6px}.site-clock time{font-size:15px;letter-spacing:0}.site-clock small{font-size:10px}.header-inner .nav{gap:7px}html{scroll-padding-top:168px}}
+"""
+CLOCK_HTML = '<div class="site-clock" hidden title="Текущее время в Казахстане (UTC+5)"><time id="site-clock-time"></time><small>Казахстан · UTC+5</small></div>'
+CLOCK_JS = """<script>
+(function(){
+  const clock=document.querySelector('.site-clock');
+  const value=document.getElementById('site-clock-time');
+  if(!clock||!value)return;
+  function update(){
+    const now=new Date();
+    const local=new Date(now.getTime()+5*60*60*1000);
+    value.textContent=local.toISOString().slice(11,19);
+    value.dateTime=now.toISOString();
+  }
+  update();
+  clock.hidden=false;
+  setInterval(update,1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+})();
+</script>"""
+
 SOCIAL_CSS = """
 .social-links{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;vertical-align:middle}
 .social-links .social-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:38px;min-height:38px;padding:5px;border:1px solid var(--line,#39332b);border-radius:9px;background:#ffffff05;color:var(--muted,#b4afa5);text-decoration:none;white-space:nowrap;transition:background .18s,border-color .18s,color .18s}
@@ -142,9 +170,9 @@ def layout(title, description, inner, canonical, cover=""):
         f'<title>{esc(title)} — {TITLE}</title><meta name="description" content="{esc(description[:250], quote=True)}">'
         f'<link rel="canonical" href="{esc(canonical, quote=True)}"><meta property="og:title" content="{esc(title, quote=True)}">'
         + (f'<meta property="og:image" content="{esc(cover, quote=True)}">' if cover else '')
-        + f'<link rel="alternate" type="application/rss+xml" title="{TITLE}" href="{BASE}/dzen.xml"><style>{CSS}{SOCIAL_CSS}</style></head>'
-        f'<body><header><div class="head-inner"><a class="brand" href="/">Дневники <em>памяти</em></a><nav aria-label="Основная навигация"><a href="/">Видео</a><a class="active" href="/read/" aria-current="page">Истории</a>{SOCIAL_HEADER}</nav></div></header><main>{inner}</main>'
-        f'<footer><div class="footer-inner"><span>© Дневники памяти<br><small>Все права защищены автором.</small></span><nav aria-label="Социальные сети и ссылки">{SOCIAL_FOOTER}</nav></div></footer>{WINTER}</body></html>'
+        + f'<link rel="alternate" type="application/rss+xml" title="{TITLE}" href="{BASE}/dzen.xml"><style>{CSS}{SOCIAL_CSS}{CLOCK_CSS}</style></head>'
+        f'<body><header><div class="head-inner"><a class="brand" href="/">Дневники <em>памяти</em></a>{CLOCK_HTML}<nav aria-label="Основная навигация"><a href="/">Видео</a><a class="active" href="/read/" aria-current="page">Истории</a>{SOCIAL_HEADER}</nav></div></header><main>{inner}</main>'
+        f'<footer><div class="footer-inner"><span>© Дневники памяти<br><small>Все права защищены автором.</small></span><nav aria-label="Социальные сети и ссылки">{SOCIAL_FOOTER}</nav></div></footer>{WINTER}{CLOCK_JS}</body></html>'
     )
 
 BOOK = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M32 18c-8-7-18-8-26-4v34c9-4 18-3 26 4 8-7 17-8 26-4V14c-8-4-18-3-26 4zm0 0v34M12 22c5-1 10 0 14 3m12 0c4-3 9-4 14-3M12 31c5-1 10 0 14 3m12 0c4-3 9-4 14-3"/></svg>'
@@ -444,11 +472,12 @@ def main():
     content = content.replace("</head>",f'<link rel="alternate" type="application/rss+xml" title="{TITLE}" href="{BASE}/dzen.xml"></head>',1)
     content = content.replace('<a href="#stories">Все истории</a>','<a href="#stories">Видео</a><a href="/read/">Истории</a>',1)
     content = content.replace('<div class="actions"><a class="btn btn-gold"','<div class="actions"><a class="btn btn-outline" href="/read/">Читать рассказы</a><a class="btn btn-gold"',1)
-    content = content.replace("</style>", SOCIAL_CSS + "</style>", 1)
+    content = content.replace("</style>", SOCIAL_CSS + CLOCK_CSS + "</style>", 1)
+    content = content.replace('<nav class="nav" aria-label="Основная навигация">', CLOCK_HTML + '\n<nav class="nav" aria-label="Основная навигация">', 1)
     content = content.replace(f'<a href="{TG}" target="_blank" rel="noopener">Telegram</a>', SOCIAL_HEADER, 1)
     content = content.replace(f'<a href="{YT}" target="_blank" rel="noopener">YouTube ↗</a><a href="{TG}" target="_blank" rel="noopener">Telegram ↗</a>', SOCIAL_FOOTER, 1)
     content = content.replace('</span> Дневники памяти</span><div class="footer-links">', '</span> Дневники памяти<br><small>Все права защищены автором.</small></span><div class="footer-links">', 1)
-    content = content.replace("</body>", WINTER + "</body>", 1)
+    content = content.replace("</body>", WINTER + CLOCK_JS + "</body>", 1)
     index.write_text(content,encoding="utf-8")
     print(f"Built {len(cards)} story pages and {feed_count} RSS items")
 
