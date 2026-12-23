@@ -164,6 +164,141 @@ READER_JS = """
 </script>
 """
 
+COMMENTS_HTML = r"""
+<style>
+.comments-panel{margin:12px 0 46px;padding:26px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.comments-panel h2{font:600 clamp(25px,4vw,34px)/1.2 var(--serif);margin:0 0 8px;color:var(--ink)}
+.comments-panel .comments-intro,.comments-panel .comments-note{font:14px/1.55 system-ui,sans-serif;color:var(--muted);margin:0 0 18px}
+.comments-form{display:grid;gap:12px;margin:18px 0 24px}
+.comments-form label{font-size:14px;font-weight:600;display:grid;gap:6px}
+.comments-form input,.comments-form textarea{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px;color:var(--ink);width:100%;font:16px/1.5 system-ui,sans-serif}
+.comments-form input{max-width:360px}.comments-form textarea{min-height:130px;resize:vertical}
+.comments-form :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.comments-panel button{font:600 14px/1.4 system-ui,sans-serif}
+.comments-send{border:1px solid var(--gold);background:var(--gold);color:#20180d;border-radius:9px;padding:12px 18px;width:fit-content}
+.comments-action{background:transparent;border:0;color:var(--gold);padding:8px 0;text-align:left}
+.comments-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.comments-status{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.comments-result{min-height:22px;font:14px/1.5 system-ui,sans-serif;color:var(--gold);margin:0}
+.comments-list{display:grid;gap:14px;margin-top:15px}
+.comments-entry{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:15px;min-width:0}
+.comments-entry.is-reply{margin-left:clamp(8px,4vw,28px);border-left:2px solid var(--gold)}
+.comments-byline{display:flex;gap:8px 14px;align-items:baseline;flex-wrap:wrap;overflow-wrap:anywhere}
+.comments-byline strong{color:var(--ink);font-size:15px}.comments-byline time{font-size:12px;color:var(--muted)}
+.comments-message{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+.comments-parent{font-size:12px;color:var(--muted);margin:5px 0 0;overflow-wrap:anywhere}
+.comments-replying{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--bg);border-left:2px solid var(--gold);border-radius:5px;padding:7px 12px;font-size:13px;overflow-wrap:anywhere}
+.comments-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+@media(max-width:590px){.comments-panel{padding:18px 14px}.comments-send{width:100%}.comments-entry{padding:12px}}
+</style>
+<section class="comments-panel" id="comments" aria-labelledby="comments-title" data-story="__STORY_ID__">
+<h2 id="comments-title">Обсудим историю?</h2>
+<p class="comments-intro">Поделитесь впечатлениями. Регистрация не требуется.</p>
+<form class="comments-form" id="comments-form">
+<label>Ваше имя или псевдоним<input id="comments-name" required maxlength="40" autocomplete="nickname" placeholder="Как к вам обращаться?"></label>
+<div class="comments-replying" id="comments-replying" hidden><span id="comments-reply-name"></span><button class="comments-action" id="comments-cancel" type="button">Отменить</button></div>
+<label>Комментарий<textarea id="comments-text" required maxlength="2000" placeholder="Что вы думаете об этой истории?"></textarea></label>
+<div class="comments-trap" aria-hidden="true"><label>Оставьте пустым<input id="comments-honeypot" tabindex="-1" autocomplete="off"></label></div>
+<p class="comments-note">Комментарий появится после проверки автором. Не указывайте личные данные. <a href="https://vasilevvictor96-crypto.github.io/privacy.html">Конфиденциальность</a></p>
+<button class="comments-send" id="comments-send" type="submit" disabled>Отправить комментарий</button>
+<p id="comments-result" class="comments-result" role="status" aria-live="polite"></p>
+</form>
+<div class="comments-actions"><h3 style="margin:0;font:600 20px/1.3 var(--serif)">Комментарии читателей</h3><button type="button" class="comments-action" id="comments-refresh">Обновить</button></div>
+<p class="comments-status" id="comments-status" role="status" aria-live="polite">Комментарии загрузятся при открытии раздела.</p>
+<div class="comments-list" id="comments-list"></div>
+<button type="button" class="comments-action" id="comments-more" hidden>Показать ещё комментарии</button>
+<noscript><p>Для отправки комментариев необходимо включить JavaScript.</p></noscript>
+</section>
+<script type="module" id="story-comments-script">
+const root=document.getElementById('comments');
+const by=id=>document.getElementById(id);
+const storyId=root.dataset.story;
+const form=by('comments-form'),send=by('comments-send'),status=by('comments-status'),result=by('comments-result'),list=by('comments-list'),more=by('comments-more'),refresh=by('comments-refresh'),nameInput=by('comments-name'),textInput=by('comments-text'),replying=by('comments-replying');
+const config={apiKey:"AIzaSyB0o3Wsdg9rVDXuGZ_WCvZ6szFc_jvlVIA",authDomain:"dnevniki-pamyati-comments.firebaseapp.com",projectId:"dnevniki-pamyati-comments",appId:"1:738010472475:web:05c79a5006052808ca58be",messagingSenderId:"738010472475"};
+const sdk="https://www.gstatic.com/firebasejs/13.5.1/";
+let api,auth,db,initPromise,busy=false,loading=false,cursor=null,parentId='',lastSent=0,ready=false;
+const entries=new Map(),pageSize=40;
+const fmt=new Intl.DateTimeFormat('ru-RU',{dateStyle:'medium',timeStyle:'short'});
+function elem(tag,cls,value){const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=value;return node}
+function setReply(id,name){parentId=id;replying.hidden=!id;by('comments-reply-name').textContent=id?'Ответ для '+name:'';if(id)textInput.focus()}
+by('comments-cancel').addEventListener('click',()=>setReply('',''));
+function render(){
+  const rows=[...entries.values()].sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+  list.replaceChildren();
+  for(const row of rows){
+    const node=elem('div','comments-entry'+(row.parentId?' is-reply':''));
+    const head=elem('div','comments-byline');
+    head.append(elem('strong','',String(row.name||'Читатель')));
+    if(row.createdAt?.toDate){const date=row.createdAt.toDate();const time=elem('time','',fmt.format(date));time.dateTime=date.toISOString();head.append(time)}
+    node.append(head);
+    if(row.parentId){const p=entries.get(row.parentId);node.append(elem('p','comments-parent',p?'В ответ на комментарий '+p.name:'Ответ на комментарий'))}
+    node.append(elem('p','comments-message',String(row.text||'')));
+    const reply=elem('button','comments-action','Ответить');reply.type='button';reply.addEventListener('click',()=>setReply(row.id,row.name||'Читатель'));node.append(reply);list.append(node);
+  }
+  status.textContent=rows.length?'':'Пока нет комментариев. Станьте первым!';
+}
+async function init(){
+  if(initPromise)return initPromise;
+  initPromise=(async()=>{
+    const [appSdk,authSdk,fsSdk]=await Promise.all([import(sdk+'firebase-app.js'),import(sdk+'firebase-auth.js'),import(sdk+'firebase-firestore.js')]);
+    const app=appSdk.initializeApp(config);
+    api={...authSdk,...fsSdk};auth=api.getAuth(app);db=api.getFirestore(app);
+  })().catch(e=>{initPromise=null;throw e});
+  return initPromise;
+}
+async function load(reset=true){
+  if(loading)return;
+  loading=true;refresh.disabled=true;more.disabled=true;
+  status.textContent='Загружаем комментарии…';
+  try{
+    await init();
+    const filters=[api.where('storyId','==',storyId),api.where('approved','==',true),api.limit(pageSize)];
+    if(!reset&&cursor)filters.push(api.startAfter(cursor));
+    const snapshot=await api.getDocsFromServer(api.query(api.collection(db,'comments'),...filters));
+    if(reset)entries.clear();
+    for(const doc of snapshot.docs)entries.set(doc.id,{...doc.data(),id:doc.id});
+    cursor=snapshot.docs.at(-1)||null;
+    more.hidden=snapshot.size<pageSize;
+    ready=true;send.disabled=busy;render();
+  }catch(e){
+    status.textContent='Не удалось загрузить комментарии. Нажмите «Обновить», чтобы попробовать ещё раз.';
+    console.warn('Comments load:',e.code||e.message);
+    if(!ready)send.disabled=true;
+  }finally{loading=false;refresh.disabled=false;more.disabled=false}
+}
+refresh.addEventListener('click',()=>load());more.addEventListener('click',()=>load(false));
+form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(busy||!ready)return;
+  const name=nameInput.value.trim(),message=textInput.value.trim();
+  if(!name||!message||name.length>40||message.length>2000){result.textContent='Заполните имя и комментарий.';return}
+  if(by('comments-honeypot').value){result.textContent='Не удалось отправить сообщение.';return}
+  if(Date.now()-lastSent<60000){result.textContent='Подождите минуту перед следующим комментарием.';return}
+  if(!navigator.onLine){result.textContent='Нет соединения с интернетом.';return}
+  busy=true;send.disabled=true;result.textContent='Отправляем…';
+  try{
+    await init();await auth.authStateReady();
+    const user=auth.currentUser||(await api.signInAnonymously(auth)).user;
+    const comment=api.doc(api.collection(db,'comments'));
+    const rate=api.doc(db,'commentRate',user.uid);
+    const batch=api.writeBatch(db);
+    batch.set(comment,{uid:user.uid,storyId,name,text:message,createdAt:api.serverTimestamp(),approved:false,parentId});
+    batch.set(rate,{at:api.serverTimestamp(),commentId:comment.id});
+    await batch.commit();
+    lastSent=Date.now();textInput.value='';setReply('','');
+    result.textContent='Спасибо! Комментарий отправлен на модерацию и появится после одобрения.';
+  }catch(e){
+    result.textContent=e.code==='permission-denied'?'Отправка не разрешена. Если вы недавно писали комментарий, подождите минуту и попробуйте снова.':'Не удалось отправить. Проверьте интернет и попробуйте ещё раз.';
+    console.warn('Comments submit:',e.code||e.message);
+  }finally{busy=false;send.disabled=!ready}
+});
+if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(items=>{if(items.some(item=>item.isIntersecting)){observer.disconnect();load()}},{rootMargin:'400px'});
+  observer.observe(root);
+}else load();
+</script>
+"""
+
 def parse(path):
     match = re.fullmatch(r"(\d{8}T\d{2})(?:-[A-Za-z0-9_-]+)?", path.stem)
     if not match:
@@ -242,7 +377,7 @@ def main():
         nearby = [r for r in sorted_rows if r[0] != slug]
         related_rows = nearby[position:position+2] or nearby[:2]
         related = '<section class="related"><h2>Ещё истории</h2><div class="list">'+''.join(card_for(r) for r in related_rows)+'</div></section>' if related_rows else ''
-        body = f'<div class="read-progress" aria-hidden="true"></div><div class="reader"><nav class="crumb"><a href="/read/">← Все истории</a></nav><article>{meta_for(row)}<h1>{esc(title)}</h1>{tools}{formatted}</article>{related}</div>'+READER_JS
+        body = f'<div class="read-progress" aria-hidden="true"></div><div class="reader"><nav class="crumb"><a href="/read/">← Все истории</a></nav><article>{meta_for(row)}<h1>{esc(title)}</h1>{tools}{formatted}</article>'+COMMENTS_HTML.replace('__STORY_ID__', esc(slug, quote=True))+related+'</div>'+READER_JS
         (read/(slug+".html")).write_text(layout(title,description,body,url,cover),encoding="utf-8")
         cards.append(card_for(row))
         if feed_count >= 100 or title in seen_titles:
