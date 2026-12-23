@@ -37,6 +37,71 @@ main{max-width:1210px;margin:auto;padding:40px 28px 80px}.archive-head{max-width
 @media(max-width:590px){main{padding:26px 16px 56px}.head-inner,.footer-inner{padding:15px 16px;gap:10px}.brand{font-size:20px}nav{gap:14px}nav a{font-size:13px}.archive-head{margin-bottom:24px}.list,.related .list{grid-template-columns:1fr;gap:16px}.toolbar{grid-template-columns:1fr}.hero-story{margin-bottom:25px}.hero-info h2{font-size:28px}.card h2{font-size:23px}.reader article p{font-size:var(--reading-size);line-height:1.7}.reader h1{font-size:34px}.reader-tools{margin-bottom:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}.card:hover{transform:none}}
 """
+WINTER = r"""
+<script id="winter-holiday-script">
+(()=>{
+  // One-time New Year season, Kazakhstan UTC+5: 23 Dec 2026 through 9 Jan 2027.
+  const start=Date.parse('2026-12-23T00:00:00+05:00');
+  const end=Date.parse('2027-01-10T00:00:00+05:00');
+  if(Date.now()<start || Date.now()>=end)return;
+  const root=document.documentElement;
+  root.classList.add('winter-holiday');
+  const style=document.createElement('style');
+  style.id='winter-holiday-style';
+  style.textContent=`
+    .winter-holiday header{border-bottom-color:#b18a4877;box-shadow:0 2px 19px #b88a3825}
+    .winter-holiday header::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:10px;pointer-events:none;background:radial-gradient(circle at 10px 4px,#ffe9ab 0 2px,#d99d474d 3px,transparent 7px),radial-gradient(circle at 34px 6px,#c9e6dc 0 2px,#5cab9b45 3px,transparent 7px),radial-gradient(circle at 58px 4px,#efb3a3 0 2px,#a5574c44 3px,transparent 7px);background-size:72px 10px;background-repeat:repeat-x;z-index:1}
+    .winter-holiday .hero{background:radial-gradient(ellipse at 10% 0%,#23443d55,transparent 48%),radial-gradient(ellipse at 91% 3%,#91652c35,transparent 48%)}
+    .winter-holiday .winter-greeting{display:flex;align-items:center;gap:9px;width:fit-content;max-width:100%;margin:0 0 14px;padding:7px 13px;border:1px solid #c4a16660;border-radius:30px;background:#e6bd7710;color:#f6dca4;font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.025em}
+    .winter-holiday .winter-greeting::before{content:"✦";color:#ffe6a7;font-size:16px}
+    .winter-holiday .winter-flakes{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden;contain:strict}
+    .winter-holiday .winter-flake{position:absolute;top:-12vh;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#fff9ec;box-shadow:0 0 5px #e1e8ff55;opacity:var(--opacity);animation:winter-drift var(--duration) var(--delay) linear infinite;will-change:transform}
+    @keyframes winter-drift{from{transform:translate3d(0,-5vh,0)}to{transform:translate3d(var(--drift),120vh,0)}}
+    @media(max-width:600px){.winter-holiday .winter-flake:nth-child(n+13){display:none}}
+    @media(prefers-reduced-motion:reduce){.winter-holiday .winter-flakes{display:none}}
+  `;
+  document.head.append(style);
+  const intro=document.querySelector('.hero-copy, .archive-head');
+  let greeting=null,flakes=null;
+  if(intro){
+    greeting=document.createElement('div');
+    greeting.className='winter-greeting';
+    greeting.textContent='С наступающим Новым годом!';
+    if(Date.now()>=Date.parse('2027-01-01T00:00:00+05:00'))greeting.textContent='С Новым 2027 годом!';
+    intro.prepend(greeting);
+    flakes=document.createElement('div');
+    flakes.className='winter-flakes';
+    flakes.setAttribute('aria-hidden','true');
+    for(let i=0;i<24;i++){
+      const flake=document.createElement('span');
+      flake.className='winter-flake';
+      const duration=13+(i*7%13);
+      const vars={'--x':((i*37+7)%100)+'%','--size':(2+i%3)+'px','--opacity':(0.23+(i%5)*0.08).toFixed(2),'--duration':duration+'s','--delay':(-((i*11)%duration))+'s','--drift':((i%2?1:-1)*(16+i%5*9))+'px'};
+      for(const [key,value] of Object.entries(vars))flake.style.setProperty(key,value);
+      flakes.append(flake);
+    }
+    document.body.append(flakes);
+  }
+  let timer;
+  function update(){
+    clearTimeout(timer);
+    const now=Date.now();
+    if(now>=end){
+      root.classList.remove('winter-holiday');
+      style.remove();if(greeting)greeting.remove();if(flakes)flakes.remove();
+      document.removeEventListener('visibilitychange',update);
+      return;
+    }
+    const newYear=Date.parse('2027-01-01T00:00:00+05:00');
+    if(greeting&&now>=newYear)greeting.textContent='С Новым 2027 годом!';
+    timer=setTimeout(update,Math.min(end-now,now<newYear?newYear-now:end-now,2147483647));
+  }
+  document.addEventListener('visibilitychange',update);
+  update();
+})();
+</script>
+"""
+
 def add(node, tag, val, **attrs):
     result = ET.SubElement(node, tag, attrs)
     result.text = val
@@ -54,7 +119,7 @@ def layout(title, description, inner, canonical, cover=""):
         + (f'<meta property="og:image" content="{esc(cover, quote=True)}">' if cover else '')
         + f'<link rel="alternate" type="application/rss+xml" title="{TITLE}" href="{BASE}/dzen.xml"><style>{CSS}</style></head>'
         f'<body><header><div class="head-inner"><a class="brand" href="/">Дневники <em>памяти</em></a><nav aria-label="Основная навигация"><a href="/">Видео</a><a class="active" href="/read/" aria-current="page">Истории</a><a href="{TG}" rel="noopener">Telegram</a><a href="{DZEN}" rel="noopener">Дзен</a></nav></div></header><main>{inner}</main>'
-        f'<footer><div class="footer-inner"><span>© Дневники памяти</span><nav><a href="{YT}">YouTube</a><a href="{TG}">Telegram</a><a href="{DZEN}">Дзен</a></nav></div></footer></body></html>'
+        f'<footer><div class="footer-inner"><span>© Дневники памяти</span><nav><a href="{YT}">YouTube</a><a href="{TG}">Telegram</a><a href="{DZEN}">Дзен</a></nav></div></footer>{WINTER}</body></html>'
     )
 
 BOOK = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M32 18c-8-7-18-8-26-4v34c9-4 18-3 26 4 8-7 17-8 26-4V14c-8-4-18-3-26 4zm0 0v34M12 22c5-1 10 0 14 3m12 0c4-3 9-4 14-3M12 31c5-1 10 0 14 3m12 0c4-3 9-4 14-3"/></svg>'
@@ -214,6 +279,7 @@ def main():
     content = content.replace('<a href="#stories">Все истории</a>','<a href="#stories">Видео</a><a href="/read/">Истории</a>',1)
     content = content.replace('<div class="actions"><a class="btn btn-gold"','<div class="actions"><a class="btn btn-outline" href="/read/">Читать рассказы</a><a class="btn btn-gold"',1)
     content = content.replace('<div class="footer-links">',f'<div class="footer-links"><a href="{DZEN}" target="_blank" rel="noopener">Дзен ↗</a>',1)
+    content = content.replace("</body>", WINTER + "</body>", 1)
     index.write_text(content,encoding="utf-8")
     print(f"Built {len(cards)} story pages and {feed_count} RSS items")
 
