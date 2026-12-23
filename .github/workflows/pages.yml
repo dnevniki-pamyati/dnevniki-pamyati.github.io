@@ -76,6 +76,25 @@ jobs:
           assert tag in (site/'index.html').read_text(encoding='utf-8')
           print('AdSense code added to',count,'content pages; ads.txt and privacy page generated')
           PY
+      - name: Подготовить кабинет автора и статистику сайта
+        run: |
+          cp site-tools.js _site/
+          python3 - <<'PY'
+          from pathlib import Path
+          site = Path('_site')
+          tag = '<script type="module" src="/site-tools.js"></script>'
+          for path in site.rglob('*.html'):
+              html = path.read_text(encoding='utf-8')
+              assert '</body>' in html, str(path)
+              if tag not in html:
+                  html = html.replace('</body>', tag + '</body>', 1)
+              if path.name == 'privacy.html':
+                  html = html.replace('<h2>Комментарии</h2>', '<h2>Статистика посещений</h2><p>При отдельном согласии мы учитываем посещённую страницу, дату, категорию источника перехода и псевдонимный идентификатор браузера в Firebase. Статистика доступна только автору; она не содержит полного адреса перехода, текста комментариев или IP-адреса как полей записи. Разрешить или отключить сбор можно кнопкой «Настройки статистики» внизу сайта. При отказе новые записи статистики не отправляются.</p><h2>Комментарии</h2>', 1)
+              path.write_text(html, encoding='utf-8')
+          (site/'admin.html').write_text(Path('admin.html').read_text(encoding='utf-8'), encoding='utf-8')
+          assert tag in (site/'index.html').read_text(encoding='utf-8')
+          assert tag not in (site/'admin.html').read_text(encoding='utf-8')
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

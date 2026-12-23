@@ -1,0 +1,65 @@
+# Настройка закрытого кабинета автора
+
+Панель: https://dnevniki-pamyati.github.io/admin.html
+
+Публичная оболочка кабинета не содержит паролей и приватных данных. Доступ к данным обеспечивают серверные правила Firestore. Правила ниже надо **добавить** внутрь существующего `match /databases/{database}/documents { ... }` после проверки действующих правил (не удалять работающие ограничения для комментариев). Не включайте тестовый режим.
+
+1. Firebase Authentication → Метод входа → Google: включить. В Authentication → Настройки → Разрешённые домены добавить `dnevniki-pamyati.github.io`. Анонимный вход оставить включённым.
+2. В Firestore добавить правила ниже. Убедиться, что в проекте нет пересекающегося широкого `allow read, write: if true` или другого разрешения, позволяющего посетителям читать аналитику, изменять конфигурацию и роли, либо модерировать.
+3. Войти на странице кабинета. Скопировать UID своего Google-аккаунта из панели.
+4. В Firestore Console создать вручную коллекцию `admins`, документ с ID, равным этому UID, и поле `active` типа boolean со значением true. Не выдавать права другим пользователям. Правила запрещают создание или изменение ролей из клиента.
+5. Обновить страницу кабинета. Проверить отдельно доступ без авторизации, с обычным/анонимным пользователем и со своим аккаунтом. До этого нельзя считать модерацию и статистику включёнными.
+
+```javascript
+function isDiaryAdmin() {
+  return request.auth != null
+    && request.auth.token.firebase.sign_in_provider == 'google.com'
+    && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+    && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
+}
+
+match /admins/{uid} {
+  allow get: if request.auth != null
+    && request.auth.uid == uid
+    && request.auth.token.firebase.sign_in_provider == 'google.com';
+  allow list, create, update, delete: if false;
+}
+
+match /comments/{commentId} {
+  allow read: if isDiaryAdmin();
+  allow update: if isDiaryAdmin()
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approved'])
+    && request.resource.data.approved is bool;
+  allow delete: if isDiaryAdmin();
+}
+
+match /siteConfig/banner {
+  allow get: if true;
+  allow create, update: if isDiaryAdmin()
+    && request.resource.data.keys().hasAll(['message', 'updatedAt'])
+    && request.resource.data.keys().hasOnly(['message', 'updatedAt'])
+    && request.resource.data.message is string
+    && request.resource.data.message.size() <= 220
+    && request.resource.data.updatedAt == request.time;
+  allow list, delete: if false;
+}
+
+match /siteVisits/{visitId} {
+  allow create: if request.auth != null
+    && request.auth.token.firebase.sign_in_provider == 'anonymous'
+    && request.resource.data.keys().hasAll(['uid', 'day', 'page', 'source', 'createdAt'])
+    && request.resource.data.keys().hasOnly(['uid', 'day', 'page', 'source', 'createdAt'])
+    && request.resource.data.uid == request.auth.uid
+    && request.resource.data.day is string
+    && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+    && request.resource.data.page is string
+    && request.resource.data.page.matches('^(home|archive|privacy|[0-9]{8}T[0-9]{2}(-[A-Za-z0-9_-]{1,40})?)$')
+    && request.resource.data.source in ['direct','telegram','youtube','search','dzen','internal','other']
+    && request.resource.data.createdAt == request.time
+    && visitId == request.auth.uid + '_' + request.resource.data.day + '_' + request.resource.data.page;
+  allow read: if isDiaryAdmin();
+  allow update, delete: if false;
+}
+```
+
+Статистика считает одну страницу на браузер в течение дня (UTC+5), только после согласия на сайте. Данные включают псевдонимный UID, код страницы, категорию источника и время; не сохраняются полные адреса переходов и IP-адреса в коллекции. В Firebase Spark действуют лимиты; анонимная статистика может быть неполной и подвержена накрутке. Для защиты от автоматизированных записей следует отдельно настроить Firebase App Check и проверять квоты; не предоставлять пользователям публичные права чтения.
