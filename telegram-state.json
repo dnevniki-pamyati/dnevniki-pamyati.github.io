@@ -11,15 +11,11 @@
     "checkpoint_version": 2,
     "reserved_at": "2026-12-23T16:07:02.126051+00:00",
     "part_message_ids": [
-      61
+      61,
+      62
     ],
     "photo_message_id": 60,
-    "last_confirmed_at": "2026-12-23T16:07:09.204221+00:00",
-    "in_flight": {
-      "kind": "part",
-      "index": 1,
-      "started_at": "2026-12-23T16:10:09.204377+00:00"
-    }
+    "last_confirmed_at": "2026-12-23T16:10:11.599704+00:00"
   },
   "last_message_id": 59,
   "published_stories": [
