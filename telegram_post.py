@@ -37,6 +37,13 @@ def welcome(key):
     return GREETINGS[int(hashlib.sha256(key.encode()).hexdigest()[:8], 16) % len(GREETINGS)]
 
 class ApiError(Exception): pass
+class RetryableSendError(ApiError): pass
+class RecoveryNeedsReview(RuntimeError): pass
+
+def definitely_unsent(error):
+    return ((isinstance(error, urllib.error.HTTPError) and error.code == 429)
+            or (isinstance(error, urllib.error.URLError)
+                and isinstance(error.reason, (socket.gaierror, ConnectionRefusedError))))
 
 def telegram_request(req, timeout):
     # Retry only failures known to have occurred before Telegram accepted a send.
@@ -75,7 +82,8 @@ def api(method, fields):
     except ApiError: raise
     except Exception as e:
         # Не печатать URL или исключение: они могут содержать токен.
-        raise ApiError(method + ": запрос к Telegram не выполнен (" + type(e).__name__ + ").") from None
+        kind = RetryableSendError if definitely_unsent(e) else ApiError
+        raise kind(method + ": запрос к Telegram не выполнен (" + type(e).__name__ + ").") from None
 
 def api_photo(chat_id, photo, caption):
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
@@ -99,7 +107,8 @@ def api_photo(chat_id, photo, caption):
         return result["result"]
     except ApiError: raise
     except Exception as e:
-        raise ApiError("sendPhoto: запрос не выполнен ("+type(e).__name__+").") from None
+        kind = RetryableSendError if definitely_unsent(e) else ApiError
+        raise kind("sendPhoto: запрос не выполнен ("+type(e).__name__+").") from None
 
 def valid_photo(data):
     return 100 < len(data) <= 9_000_000 and (data.startswith(b"\xff\xd8\xff") or data.startswith(b"\x89PNG\r\n\x1a\n"))
@@ -295,12 +304,25 @@ def finish_publication(s, message_id):
     print("Публикация подтверждена Telegram:", message_id)
 
 def send_story_remaining(s, chat_id, messages, photo, caption):
+    try:
+        _send_story_remaining(s, chat_id, messages, photo, caption)
+    except RetryableSendError:
+        # The request was rejected or the connection never opened. Persist this
+        # fact so the next run can retry even with protected channel history.
+        pending = s["pending"]
+        pending["retry_proven_unsent"] = True
+        pending["safe_retry_count"] = pending.get("safe_retry_count", 0) + 1
+        persist(s, "Record definitely undelivered Telegram request")
+        raise
+
+def _send_story_remaining(s, chat_id, messages, photo, caption):
     pending = s["pending"]
     ids = pending.setdefault("part_message_ids", [])
     reply_id = ids[-1] if ids else pending.get("photo_message_id")
     if photo and not pending.get("photo_message_id"):
         reply_id = confirm_result(api_photo(chat_id, photo, caption), chat_id)
         pending["photo_message_id"] = reply_id
+        pending.pop("safe_retry_count", None)
         persist(s, "Confirm Telegram story illustration")
         print("Иллюстрация подтверждена Telegram:", reply_id)
     for i in range(len(ids), len(messages)):
@@ -309,6 +331,7 @@ def send_story_remaining(s, chat_id, messages, photo, caption):
             fields["reply_parameters"] = {"message_id": reply_id}
         reply_id = confirm_result(api("sendMessage", fields), chat_id)
         ids.append(reply_id)
+        pending.pop("safe_retry_count", None)
         persist(s, f"Confirm Telegram story part {i+1}")
         print(f"Часть {i+1}/{len(messages)} подтверждена Telegram:", reply_id)
     finish_publication(s, reply_id)
@@ -325,14 +348,27 @@ def recover_pending(s, chat_id, history):
         s["pending"] = None
         persist(s, "Preserve uncertain announcement and unblock stories")
         return
-    _, messages, photo, caption = story_from_file(STORIES / key)
+    try:
+        _, messages, photo, caption = story_from_file(STORIES / key)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise RecoveryNeedsReview("Файл ожидающего рассказа недоступен или некорректен.") from exc
     expected = hashlib.sha256("\n\n".join(messages).encode()).hexdigest()
     if expected != pending.get("sha256"):
-        raise RuntimeError("Содержимое ожидающего рассказа изменилось; восстановление остановлено.")
+        raise RecoveryNeedsReview("Содержимое ожидающего рассказа изменилось; восстановление остановлено.")
     ids = pending.setdefault("part_message_ids", [])
-    if len(ids) > len(messages): raise RuntimeError("Некорректный список частей.")
+    if len(ids) > len(messages): raise RecoveryNeedsReview("Некорректный список частей.")
     if len(ids) == len(messages):
         finish_publication(s, ids[-1])
+        return
+    if pending.get("retry_proven_unsent"):
+        if pending.get("safe_retry_count", 0) >= 3:
+            raise RecoveryNeedsReview("Три запуска подтвердили невозможность отправки; требуется проверка.")
+        # Clear the proof before retrying: an interruption after sending must
+        # never allow another blind retry.
+        pending.pop("retry_proven_unsent")
+        s["last_story_slot"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H")
+        persist(s, "Reserve retry of definitely undelivered story message")
+        send_story_remaining(s, chat_id, messages, photo, caption)
         return
     visible = visible_messages(history)
     anchor = ids[-1] if ids else pending.get("photo_message_id", s.get("last_message_id"))
@@ -350,9 +386,9 @@ def recover_pending(s, chat_id, history):
             persist(s, "Record one-time owner-confirmed recovery checkpoint")
             send_story_remaining(s, chat_id, messages, photo, caption)
             return
-        raise RuntimeError("Для восстановления нужно видеть последнюю подтверждённую публикацию в публичной ленте Telegram.")
+        raise RecoveryNeedsReview("Для восстановления нужно видеть последнюю подтверждённую публикацию в публичной ленте Telegram.")
     if ids and visible[anchor] != normalize_message(messages[len(ids)-1]):
-        raise RuntimeError("Публичная лента не подтвердила последнюю часть рассказа.")
+        raise RecoveryNeedsReview("Публичная лента не подтвердила последнюю часть рассказа.")
     if photo and not pending.get("photo_message_id"):
         matches = [mid for mid, value in visible.items() if mid > anchor and value == normalize_message(caption)]
         if matches:
@@ -370,7 +406,9 @@ def recover_pending(s, chat_id, history):
     # A later matching part without the immediately preceding part is ambiguous.
     for part in messages[len(ids)+1:]:
         if any(mid > anchor and value == normalize_message(part) for mid, value in visible.items()):
-            raise RuntimeError("В ленте нарушена последовательность частей; автоматический повтор отменён.")
+            raise RecoveryNeedsReview("В ленте нарушена последовательность частей; автоматический повтор отменён.")
+    if len(ids) < len(messages) and any(mid > anchor for mid in visible):
+        raise RecoveryNeedsReview("После последней подтверждённой части обнаружены другие сообщения; порядок не гарантирован.")
     print("Восстанавливаю рассказ:", key, "подтверждено частей:", len(ids))
     s["last_story_slot"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H")
     send_story_remaining(s, chat_id, messages, photo, caption)
@@ -449,6 +487,17 @@ def maybe_promote(s, chat, feed, slot, history, now):
         return
     reserve_and_send(s, chat, vid, msg, slot, photo=photo, promo=True)
 
+def defer_pending_story(s, reason):
+    pending = s["pending"]
+    key = pending["key"]
+    record = {"pending": pending.copy(), "reason": str(reason),
+              "deferred_at": dt.datetime.now(dt.timezone.utc).isoformat()}
+    s.setdefault("deferred_stories", {})[key] = record
+    # Keep the reservation in published_stories so next_story never reposts it.
+    s["pending"] = None
+    persist(s, "Isolate uncertain Telegram story without blocking queue")
+    print("::warning::Требуется проверка рассказа " + key + ": " + str(reason))
+
 def main():
     chat=check_target()
     try:
@@ -459,7 +508,10 @@ def main():
     s=load()
     history=public_history()
     if s.get("pending"):
-        recover_pending(s, chat, history)
+        try:
+            recover_pending(s, chat, history)
+        except RecoveryNeedsReview as exc:
+            defer_pending_story(s, exc)
         history=public_history()
     update_first_story_footer(s, chat)
     slot=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H")
