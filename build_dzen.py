@@ -24,6 +24,30 @@ ET.register_namespace("content", CONTENT)
 ET.register_namespace("media", MEDIA)
 ET.register_namespace("atom", ATOM)
 esc = html.escape
+SOCIAL_CSS = """
+.social-links{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;vertical-align:middle}
+.social-links .social-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:38px;min-height:38px;padding:5px;border:1px solid var(--line,#39332b);border-radius:9px;background:#ffffff05;color:var(--muted,#b4afa5);text-decoration:none;white-space:nowrap;transition:background .18s,border-color .18s,color .18s}
+.social-links .social-link:hover{border-color:var(--gold,#e4b96c);background:#e4b96c12;color:var(--gold,#e4b96c)}
+.social-links .social-link:focus-visible{outline:2px solid var(--gold,#e4b96c);outline-offset:3px}
+.social-links svg{display:block;width:23px;height:23px;flex:none}
+.social-links.social-labeled .social-link{padding:6px 10px;font-size:13px}
+@media(max-width:580px){.social-links{gap:5px}.social-links .social-link{min-width:34px;min-height:34px;padding:4px}.social-links svg{width:22px;height:22px}.social-links.social-labeled .social-link{padding:5px 8px}}
+"""
+SOCIAL_ICONS = {
+    "YouTube": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="4" width="22" height="16" rx="5" fill="#ff3030"/><path d="m10 8 6 4-6 4z" fill="#fff"/></svg>',
+    "Telegram": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11" fill="#28a9e8"/><path d="m5.1 11.5 12.8-5c.6-.2.9.2.8.8l-2.2 10.1c-.1.6-.6.7-1.1.4l-4.3-3.2-2.1 2c-.3.2-.5.2-.5-.3l.4-3.7 7-4.5c.3-.2 0-.4-.3-.2l-8.7 5.5-2.5-.8c-.7-.2-.7-.8.7-1.3z" fill="#fff"/></svg>',
+    "Дзен": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" rx="6" fill="#ecebe7"/><path d="M12 3.5c0 5.4 3.1 8.5 8.5 8.5-5.4 0-8.5 3.1-8.5 8.5C12 15.1 8.9 12 3.5 12 8.9 12 12 8.9 12 3.5Z" fill="#171716"/></svg>',
+}
+def social_links(labeled=False):
+    links = []
+    for name, url in (("YouTube", YT), ("Telegram", TG), ("Дзен", DZEN)):
+        label = '<span>'+name+'</span>' if labeled else ''
+        links.append(f'<a class="social-link" href="{url}" target="_blank" rel="noopener noreferrer" aria-label="{name} — Дневники памяти" title="{name}">{SOCIAL_ICONS[name]}{label}</a>')
+    classes = "social-links social-labeled" if labeled else "social-links"
+    return f'<span class="{classes}" role="group" aria-label="Наши социальные сети">{"".join(links)}</span>'
+SOCIAL_HEADER = social_links()
+SOCIAL_FOOTER = social_links(True)
+
 CSS = """
 :root{color-scheme:dark;--bg:#141311;--panel:#1e1c19;--ink:#f6eee1;--muted:#a99f91;--gold:#e4b96c;--line:#39332b;--serif:Georgia,"Times New Roman",serif;--reading-size:19px;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;line-height:1.7}a{color:var(--gold);text-decoration:none}a:hover{color:#ffdc97}button,input,select{font:inherit;color:inherit}button,a,input,select{-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:4px}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
@@ -118,9 +142,9 @@ def layout(title, description, inner, canonical, cover=""):
         f'<title>{esc(title)} — {TITLE}</title><meta name="description" content="{esc(description[:250], quote=True)}">'
         f'<link rel="canonical" href="{esc(canonical, quote=True)}"><meta property="og:title" content="{esc(title, quote=True)}">'
         + (f'<meta property="og:image" content="{esc(cover, quote=True)}">' if cover else '')
-        + f'<link rel="alternate" type="application/rss+xml" title="{TITLE}" href="{BASE}/dzen.xml"><style>{CSS}</style></head>'
-        f'<body><header><div class="head-inner"><a class="brand" href="/">Дневники <em>памяти</em></a><nav aria-label="Основная навигация"><a href="/">Видео</a><a class="active" href="/read/" aria-current="page">Истории</a><a href="{TG}" rel="noopener">Telegram</a><a href="{DZEN}" rel="noopener">Дзен</a></nav></div></header><main>{inner}</main>'
-        f'<footer><div class="footer-inner"><span>© Дневники памяти<br><small>Все права защищены автором.</small></span><nav><a href="{YT}">YouTube</a><a href="{TG}">Telegram</a><a href="{DZEN}">Дзен</a></nav></div></footer>{WINTER}</body></html>'
+        + f'<link rel="alternate" type="application/rss+xml" title="{TITLE}" href="{BASE}/dzen.xml"><style>{CSS}{SOCIAL_CSS}</style></head>'
+        f'<body><header><div class="head-inner"><a class="brand" href="/">Дневники <em>памяти</em></a><nav aria-label="Основная навигация"><a href="/">Видео</a><a class="active" href="/read/" aria-current="page">Истории</a>{SOCIAL_HEADER}</nav></div></header><main>{inner}</main>'
+        f'<footer><div class="footer-inner"><span>© Дневники памяти<br><small>Все права защищены автором.</small></span><nav aria-label="Социальные сети и ссылки">{SOCIAL_FOOTER}</nav></div></footer>{WINTER}</body></html>'
     )
 
 BOOK = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M32 18c-8-7-18-8-26-4v34c9-4 18-3 26 4 8-7 17-8 26-4V14c-8-4-18-3-26 4zm0 0v34M12 22c5-1 10 0 14 3m12 0c4-3 9-4 14-3M12 31c5-1 10 0 14 3m12 0c4-3 9-4 14-3"/></svg>'
@@ -419,7 +443,9 @@ def main():
     content = content.replace("</head>",f'<link rel="alternate" type="application/rss+xml" title="{TITLE}" href="{BASE}/dzen.xml"></head>',1)
     content = content.replace('<a href="#stories">Все истории</a>','<a href="#stories">Видео</a><a href="/read/">Истории</a>',1)
     content = content.replace('<div class="actions"><a class="btn btn-gold"','<div class="actions"><a class="btn btn-outline" href="/read/">Читать рассказы</a><a class="btn btn-gold"',1)
-    content = content.replace('<div class="footer-links">',f'<div class="footer-links"><a href="{DZEN}" target="_blank" rel="noopener">Дзен ↗</a>',1)
+    content = content.replace("</style>", SOCIAL_CSS + "</style>", 1)
+    content = content.replace(f'<a href="{TG}" target="_blank" rel="noopener">Telegram</a>', SOCIAL_HEADER, 1)
+    content = content.replace(f'<a href="{YT}" target="_blank" rel="noopener">YouTube ↗</a><a href="{TG}" target="_blank" rel="noopener">Telegram ↗</a>', SOCIAL_FOOTER, 1)
     content = content.replace('</span> Дневники памяти</span><div class="footer-links">', '</span> Дневники памяти<br><small>Все права защищены автором.</small></span><div class="footer-links">', 1)
     content = content.replace("</body>", WINTER + "</body>", 1)
     index.write_text(content,encoding="utf-8")
