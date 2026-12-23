@@ -4,10 +4,14 @@ No secret is ever written to disk or printed. Requires TELEGRAM_BOT_TOKEN.
 import base64
 import datetime as dt
 import hashlib
+from html.parser import HTMLParser
 import json
 import os
 import re
 import subprocess
+import time
+import socket
+import urllib.error
 import uuid
 import urllib.parse
 import urllib.request
@@ -34,14 +38,38 @@ def welcome(key):
 
 class ApiError(Exception): pass
 
+def telegram_request(req, timeout):
+    # Retry only failures known to have occurred before Telegram accepted a send.
+    # Never blindly retry an ambiguous timeout or server error.
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and attempt < 2:
+                try:
+                    retry = int(json.load(e).get("parameters", {}).get("retry_after", 3))
+                except Exception:
+                    retry = 3
+                if retry > 30:
+                    raise
+                time.sleep(max(1, retry))
+                continue
+            raise
+        except urllib.error.URLError as e:
+            if attempt < 2 and isinstance(e.reason, (socket.gaierror, ConnectionRefusedError)):
+                time.sleep(2 ** (attempt + 1))
+                continue
+            raise
+
+
 def api(method, fields):
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
     if not token: raise ApiError("Не задан секрет TELEGRAM_BOT_TOKEN.")
     try:
         url = "https://api.telegram.org/bot" + token + "/" + method
         req = urllib.request.Request(url, data=json.dumps(fields, ensure_ascii=False).encode(), headers={"Content-Type":"application/json"})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            data = json.load(r)
+        data = telegram_request(req, 30)
         if not data.get("ok"): raise ApiError(method + ": Telegram отклонил запрос.")
         return data["result"]
     except ApiError: raise
@@ -66,8 +94,7 @@ def api_photo(chat_id, photo, caption):
         url = "https://api.telegram.org/bot"+token+"/sendPhoto"
         req = urllib.request.Request(url, data=b"".join(parts),
                     headers={"Content-Type": "multipart/form-data; boundary="+boundary})
-        with urllib.request.urlopen(req, timeout=45) as r:
-            result = json.load(r)
+        result = telegram_request(req, 45)
         if not result.get("ok"): raise ApiError("Telegram отклонил изображение.")
         return result["result"]
     except ApiError: raise
@@ -213,6 +240,128 @@ def split_story(body, title, intro="", limit=3350):
         messages.append(message)
     return messages
 
+class VisibleText(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.pieces = []
+    def handle_data(self, data):
+        self.pieces.append(data)
+    def handle_starttag(self, tag, attrs):
+        if tag == "br":
+            self.pieces.append(" ")
+    def handle_endtag(self, tag):
+        if tag in ("p", "div"):
+            self.pieces.append(" ")
+
+def normalize_message(value):
+    return " ".join(value.replace("\u200b", "").split())
+
+def visible_messages(history):
+    """Extract message IDs and visible message text from Telegram's public channel."""
+    starts = list(re.finditer(r'<div\b[^>]*\bdata-post=["\']'+re.escape(CHANNEL[1:])+r'/(\d+)["\'][^>]*>', history, re.I))
+    found = {}
+    for i, m in enumerate(starts):
+        block = history[m.end():starts[i+1].start() if i+1 < len(starts) else len(history)]
+        match = re.search(r'<div\b[^>]*\bclass=["\'][^"\']*\btgme_widget_message_text\b[^"\']*["\'][^>]*>(.*?)</div>', block, re.S | re.I)
+        parser = VisibleText()
+        if match:
+            parser.feed(match.group(1))
+        found[int(m.group(1))] = normalize_message("".join(parser.pieces))
+    return found
+
+def story_from_file(path):
+    photo = None
+    if path.suffix == ".json":
+        entry = json.loads(path.read_text(encoding="utf-8"))
+        title = entry["title"].strip()
+        hook = entry["hook"].strip()
+        body = entry["body"].strip()
+        photo = base64.b64decode(entry["image_base64"], validate=True)
+        if not valid_photo(photo): raise ValueError("image")
+    else:
+        title, _, body = path.read_text(encoding="utf-8").strip().partition("\n")
+        body = body.strip()
+        hook = "Иногда случайная встреча или забытая вещь открывает совершенно новую страницу жизни."
+    if not title or len(title) > 180 or not hook or len(hook) > 400 or not 2200 <= len(body) + len(title) + len(hook) <= 12500:
+        raise ValueError("length")
+    intro = welcome(path.name) + "\n\n" + hook
+    caption = intro + "\n\n📖 " + title + "\nХудожественный рассказ"
+    return title, split_story(body, title, "" if photo else intro), photo, caption
+
+def finish_publication(s, message_id):
+    s["pending"] = None
+    s["last_message_id"] = message_id
+    persist(s, "Confirm Telegram publication")
+    print("Публикация подтверждена Telegram:", message_id)
+
+def send_story_remaining(s, chat_id, messages, photo, caption):
+    pending = s["pending"]
+    ids = pending.setdefault("part_message_ids", [])
+    reply_id = ids[-1] if ids else pending.get("photo_message_id")
+    if photo and not pending.get("photo_message_id"):
+        reply_id = confirm_result(api_photo(chat_id, photo, caption), chat_id)
+        pending["photo_message_id"] = reply_id
+        persist(s, "Confirm Telegram story illustration")
+        print("Иллюстрация подтверждена Telegram:", reply_id)
+    for i in range(len(ids), len(messages)):
+        fields = {"chat_id": chat_id, "text": messages[i], "link_preview_options": {"is_disabled": True}}
+        if reply_id:
+            fields["reply_parameters"] = {"message_id": reply_id}
+        reply_id = confirm_result(api("sendMessage", fields), chat_id)
+        ids.append(reply_id)
+        persist(s, f"Confirm Telegram story part {i+1}")
+        print(f"Часть {i+1}/{len(messages)} подтверждена Telegram:", reply_id)
+    finish_publication(s, reply_id)
+
+def recover_pending(s, chat_id, history):
+    pending = s.get("pending")
+    if not pending:
+        return
+    key = pending.get("key", "")
+    if not re.fullmatch(r"\d{8}T\d{2}(?:-[\w-]+)?\.(?:json|txt)", key):
+        # A single-message announcement was reserved before send. Never repeat a
+        # possibly delivered announcement; leave a record and unblock stories.
+        s.setdefault("unconfirmed_announcements", []).append(pending)
+        s["pending"] = None
+        persist(s, "Preserve uncertain announcement and unblock stories")
+        return
+    _, messages, photo, caption = story_from_file(STORIES / key)
+    expected = hashlib.sha256("\n\n".join(messages).encode()).hexdigest()
+    if expected != pending.get("sha256"):
+        raise RuntimeError("Содержимое ожидающего рассказа изменилось; восстановление остановлено.")
+    ids = pending.setdefault("part_message_ids", [])
+    if len(ids) > len(messages): raise RuntimeError("Некорректный список частей.")
+    if len(ids) == len(messages):
+        finish_publication(s, ids[-1])
+        return
+    visible = visible_messages(history)
+    anchor = ids[-1] if ids else pending.get("photo_message_id", s.get("last_message_id"))
+    if anchor is None or anchor not in visible:
+        raise RuntimeError("Для восстановления нужно видеть последнюю подтверждённую публикацию в публичной ленте Telegram.")
+    if ids and visible[anchor] != normalize_message(messages[len(ids)-1]):
+        raise RuntimeError("Публичная лента не подтвердила последнюю часть рассказа.")
+    if photo and not pending.get("photo_message_id"):
+        matches = [mid for mid, value in visible.items() if mid > anchor and value == normalize_message(caption)]
+        if matches:
+            pending["photo_message_id"] = min(matches)
+            anchor = min(matches)
+            persist(s, "Reconcile already visible story illustration")
+    # Recover any already visible parts before sending the remaining ones.
+    for part in messages[len(ids):]:
+        matches = [mid for mid, value in visible.items() if mid > anchor and value == normalize_message(part)]
+        if not matches:
+            break
+        anchor = min(matches)
+        ids.append(anchor)
+        persist(s, "Reconcile already visible Telegram story part")
+    # A later matching part without the immediately preceding part is ambiguous.
+    for part in messages[len(ids)+1:]:
+        if any(mid > anchor and value == normalize_message(part) for mid, value in visible.items()):
+            raise RuntimeError("В ленте нарушена последовательность частей; автоматический повтор отменён.")
+    print("Восстанавливаю рассказ:", key, "подтверждено частей:", len(ids))
+    s["last_story_slot"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H")
+    send_story_remaining(s, chat_id, messages, photo, caption)
+
 def next_story(s, history):
     used = set(s.get("published_stories", []))
     paths = sorted(list(STORIES.glob("*.json")) + list(STORIES.glob("*.txt")),
@@ -221,21 +370,8 @@ def next_story(s, history):
     for path in paths:
         if path.name in used or path.stem in used_stems:
             continue
-        photo = None
         try:
-            if path.suffix == ".json":
-                entry = json.loads(path.read_text(encoding="utf-8"))
-                title = entry["title"].strip()
-                hook = entry["hook"].strip()
-                body = entry["body"].strip()
-                photo = base64.b64decode(entry["image_base64"], validate=True)
-                if not valid_photo(photo): raise ValueError("image")
-            else:
-                title, _, body = path.read_text(encoding="utf-8").strip().partition("\n")
-                body = body.strip()
-                hook = "Иногда случайная встреча или забытая вещь открывает совершенно новую страницу жизни."
-            if not title or len(title) > 180 or not hook or len(hook) > 400 or not 2200 <= len(body) + len(title) + len(hook) <= 12500:
-                raise ValueError("length")
+            title, messages, photo, caption = story_from_file(path)
         except (ValueError, KeyError, TypeError):
             print("Пропускаю некорректный файл:", path.name)
             continue
@@ -243,11 +379,6 @@ def next_story(s, history):
             s.setdefault("published_stories", []).append(path.name)
             persist(s, "Record already visible Telegram story")
             continue
-        intro = welcome(path.name) + "\n\n" + hook
-        caption = intro + "\n\n📖 " + title + "\nХудожественный рассказ"
-        if not photo:
-            print("В очереди остался рассказ без изображения:", path.name)
-        messages = split_story(body, title, "" if photo else intro)
         return path.name, messages, photo, caption
     return None
 
@@ -271,29 +402,13 @@ def reserve_and_send(s, chat_id, key, message, slot, fallback=False, story=False
     s["pending"]={"key":key,"sha256":hashlib.sha256(payload.encode()).hexdigest()}
     persist(s,"Reserve Telegram publication")
     if story:
-        reply_id = None
-        if photo:
-            reply_id = confirm_result(api_photo(chat_id, photo, caption), chat_id)
-            s["pending"]["photo_message_id"] = reply_id
-            persist(s, "Confirm Telegram story illustration")
-            print("Иллюстрация подтверждена Telegram:", reply_id)
-        for i, part in enumerate(message, 1):
-            fields = {"chat_id":chat_id, "text":part, "link_preview_options":{"is_disabled":True}}
-            if reply_id:
-                fields["reply_parameters"] = {"message_id":reply_id}
-            reply_id = confirm_result(api("sendMessage", fields), chat_id)
-            s["pending"].setdefault("part_message_ids", []).append(reply_id)
-            persist(s, f"Confirm Telegram story part {i}")
-            print(f"Часть {i}/{len(message)} подтверждена Telegram:", reply_id)
-        message_id = reply_id
+        send_story_remaining(s, chat_id, message, photo, caption)
+        return
     elif photo:
         message_id = confirm_result(api_photo(chat_id, photo, message), chat_id)
     else:
         message_id = confirm_result(api("sendMessage", {"chat_id":chat_id,"text":message,"link_preview_options":{"is_disabled":False}}), chat_id)
-    s["pending"]=None
-    s["last_message_id"]=message_id
-    persist(s,"Confirm Telegram publication")
-    print("Публикация подтверждена Telegram:",message_id)
+    finish_publication(s, message_id)
 
 def maybe_promote(s, chat, feed, slot, history, now):
     """One archive recommendation per four hours, after complete story delivery."""
@@ -329,11 +444,12 @@ def main():
         print("Не удалось проверить новые видео; продолжаю публикацию рассказа.")
         feed=[]
     s=load()
+    history=public_history()
     if s.get("pending"):
-        raise RuntimeError("Предыдущая доставка не подтверждена; проверьте канал вручную и очистите поле pending в telegram-state.json. Автоматически повторно не отправляю.")
+        recover_pending(s, chat, history)
+        history=public_history()
     update_first_story_footer(s, chat)
     slot=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H")
-    history=public_history()
     new=[(vid,title) for date,vid,title in feed if date>CUTOFF and vid not in s["announced"] and vid not in history]
     if new:
         for vid,title in new:
