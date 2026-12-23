@@ -7,7 +7,9 @@
   "pending": {
     "key": "20261222T21.json",
     "sha256": "c81e7ebba207d2e84ca8323cd82ef3ace38fc8f2151db8400bd02a81706d6d52",
-    "part_message_ids": [],
+    "part_message_ids": [
+      28
+    ],
     "photo_message_id": 27
   },
   "last_message_id": 26,
