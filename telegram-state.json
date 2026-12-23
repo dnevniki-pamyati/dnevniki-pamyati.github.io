@@ -11,11 +11,8 @@
     "checkpoint_version": 2,
     "reserved_at": "2026-12-23T13:57:05.561959+00:00",
     "part_message_ids": [],
-    "in_flight": {
-      "kind": "photo",
-      "index": null,
-      "started_at": "2026-12-23T13:57:07.202608+00:00"
-    }
+    "photo_message_id": 55,
+    "last_confirmed_at": "2026-12-23T13:57:09.400612+00:00"
   },
   "last_message_id": 54,
   "published_stories": [
