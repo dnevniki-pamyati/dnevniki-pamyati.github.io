@@ -337,6 +337,18 @@ def recover_pending(s, chat_id, history):
     visible = visible_messages(history)
     anchor = ids[-1] if ids else pending.get("photo_message_id", s.get("last_message_id"))
     if anchor is None or anchor not in visible:
+        # Owner inspected the channel on 23 Dec and supplied a screenshot of
+        # the latest message ending at the exact end of part 1/4. Scoped to
+        # this one reservation; never use this exception for a later failure.
+        if (key == "20261222T19.json"
+                and expected == "8c7b3a683da83add150c7552c3a0069e66dfcf8185cf5091907945b5ce4a18a8"
+                and ids == [17] and pending.get("photo_message_id") == 16
+                and not pending.get("owner_verified_resume_used")):
+            pending["owner_verified_resume_used"] = True
+            s["last_story_slot"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H")
+            persist(s, "Record one-time owner-confirmed recovery checkpoint")
+            send_story_remaining(s, chat_id, messages, photo, caption)
+            return
         raise RuntimeError("Для восстановления нужно видеть последнюю подтверждённую публикацию в публичной ленте Telegram.")
     if ids and visible[anchor] != normalize_message(messages[len(ids)-1]):
         raise RuntimeError("Публичная лента не подтвердила последнюю часть рассказа.")
