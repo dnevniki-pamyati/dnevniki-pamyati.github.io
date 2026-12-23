@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'telegram_stories/**'
+      - 'telegram_post.py'
       - '.github/workflows/telegram.yml'
   schedule:
     - cron: '7 * * * *'
