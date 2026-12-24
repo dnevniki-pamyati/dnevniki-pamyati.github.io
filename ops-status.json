@@ -1,32 +1,81 @@
 {
-  "checkedAt": "2026-12-24T02:50:48.993286+00:00",
+  "checkedAt": "2026-12-24T09:32:15.722731+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 156
+      "ms": 57
     },
     {
       "path": "/read/",
-      "ok": true,
+      "ok": false,
       "http": 200,
-      "ms": 53
+      "ms": 10
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 53
+      "ms": 36
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 43
+      "ms": 82
     }
   ],
   "queue": [
+    {
+      "file": "20261224T09.json",
+      "title": "Сёстры спорили, кто должен ухаживать за мамой, пока она не достала тетрадь",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261224T08.json",
+      "title": "Она копила на водительские курсы, но муж уже распорядился общими деньгами",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261224T07.json",
+      "title": "Он закрыл калитку, которой тридцать лет пользовались соседи",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261224T06.json",
+      "title": "На школьной эстафете дочь выбрала отчима, а не родного отца",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261224T05.json",
+      "title": "Перед закрытием мастерской дочь принесла матери новый договор",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261224T04.json",
+      "title": "Четыре угла одной простыни",
+      "status": "ready",
+      "parts": 3,
+      "image": true
+    },
+    {
+      "file": "20261224T03.json",
+      "title": "Место у служебной двери",
+      "status": "ready",
+      "parts": 3,
+      "image": true
+    },
     {
       "file": "20261224T02.json",
       "title": "Два дома на одном листе",
@@ -86,14 +135,14 @@
     {
       "file": "20261223T18.json",
       "title": "В день закрытия столовой посетительница заказала блюдо, которого не было в меню двадцать лет",
-      "status": "ready",
+      "status": "recorded",
       "parts": 4,
       "image": true
     },
     {
       "file": "20261223T17.json",
       "title": "Каждый месяц муж покупал два билета, но возвращался один",
-      "status": "ready",
+      "status": "recorded",
       "parts": 4,
       "image": true
     },
@@ -207,14 +256,14 @@
     "pages": {
       "status": "completed",
       "conclusion": "success",
-      "updated_at": "2026-12-24T02:01:45Z",
-      "id": 51487588079
+      "updated_at": "2026-12-24T09:02:13Z",
+      "id": 51551112917
     },
     "telegram": {
       "status": "completed",
       "conclusion": "success",
-      "updated_at": "2026-12-24T02:01:24Z",
-      "id": 51487587904
+      "updated_at": "2026-12-24T09:01:51Z",
+      "id": 51551112890
     },
     "backup": {
       "status": "completed",
@@ -239,6 +288,12 @@
       "at": "2026-12-23T11:25:00.774721+00:00",
       "action": "telegram",
       "result": "dispatched"
+    },
+    {
+      "at": "2026-12-24T09:32:22.573800+00:00",
+      "action": "rebuild",
+      "result": "reserved"
     }
-  ]
+  ],
+  "lastRepairAt": "2026-12-24T09:32:22.573785+00:00"
 }
