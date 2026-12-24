@@ -6,21 +6,8 @@
   ],
   "fallback_index": 1,
   "last_slot": "2026-12-24T17",
-  "pending": {
-    "key": "20261223T21.json",
-    "sha256": "68109f1a7db4dd472dc303a6850ee40fd8e1ce62329f17efb729207cdb8e36f3",
-    "checkpoint_version": 2,
-    "reserved_at": "2026-12-24T17:56:33.421078+00:00",
-    "part_message_ids": [
-      106,
-      107,
-      108,
-      109
-    ],
-    "photo_message_id": 105,
-    "last_confirmed_at": "2026-12-24T18:05:47.119221+00:00"
-  },
-  "last_message_id": 104,
+  "pending": null,
+  "last_message_id": 109,
   "published_stories": [
     "20261222T16-seed.txt",
     "20261222T17.json",
