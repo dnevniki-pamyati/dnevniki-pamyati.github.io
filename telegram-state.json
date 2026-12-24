@@ -4,8 +4,14 @@
     "CYZ-SdFq308"
   ],
   "fallback_index": 1,
-  "last_slot": "2026-12-23T22",
-  "pending": null,
+  "last_slot": "2026-12-24T01",
+  "pending": {
+    "key": "20261223T16.json",
+    "sha256": "d9d48bbd06b8bd0a55b7a0e594191eca74bf4f3b700cf1cf4e48d549c0338206",
+    "checkpoint_version": 2,
+    "reserved_at": "2026-12-24T01:02:33.395477+00:00",
+    "part_message_ids": []
+  },
   "last_message_id": 76,
   "published_stories": [
     "20261222T16-seed.txt",
@@ -21,9 +27,10 @@
     "20261223T05.json",
     "20261223T06.json",
     "20261223T07.json",
-    "20261223T11.json"
+    "20261223T11.json",
+    "20261223T16.json"
   ],
-  "last_story_slot": "2026-12-23T22",
+  "last_story_slot": "2026-12-24T01",
   "seed_footer_updated": true,
   "welcome_cover_installed": true,
   "welcome_pending": false,
