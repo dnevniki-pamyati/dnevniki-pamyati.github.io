@@ -10,7 +10,12 @@
     "sha256": "d9d48bbd06b8bd0a55b7a0e594191eca74bf4f3b700cf1cf4e48d549c0338206",
     "checkpoint_version": 2,
     "reserved_at": "2026-12-24T01:02:33.395477+00:00",
-    "part_message_ids": []
+    "part_message_ids": [],
+    "in_flight": {
+      "kind": "photo",
+      "index": null,
+      "started_at": "2026-12-24T01:02:35.346222+00:00"
+    }
   },
   "last_message_id": 76,
   "published_stories": [
