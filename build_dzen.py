@@ -533,6 +533,9 @@ def main():
     ET.ElementTree(rss).write(OUT/"dzen.xml",encoding="utf-8",xml_declaration=True)
     index = OUT/"index.html"
     content = index.read_text(encoding="utf-8")
+    # Search crawlers need a stable, crawlable favicon URL, not an inline data URI.
+    if icon:
+        content = re.sub(r'(<link rel="icon"[^>]*href=")data:image/png;base64,[^"]+(")', r'\g<1>/favicon.png\2', content, count=1)
     home_title = "Дневники памяти — жизненные истории, читать и смотреть"
     home_description = "Бесплатные оригинальные художественные рассказы о жизни, семье, любви и человеческих судьбах. Читайте новые истории и смотрите видео «Дневники памяти»."
     content = re.sub(r"<title>.*?</title>", f"<title>{esc(home_title)}</title>", content, count=1)
