@@ -10,7 +10,7 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-BASE = "https://dnevniki-pamyati.2bd.net"
+BASE = "https://dnevniki-pamyati.github.io"
 DZEN = "https://dzen.ru/id/693928dbfd167b4d53a855ba"
 YT = "https://www.youtube.com/channel/UCqu_KIcRv6eACRm7KANhc5Q"
 TG = "https://t.me/dnevniki_pamyati_stories"
@@ -184,14 +184,47 @@ def add(node, tag, val, **attrs):
 def article_markup(text):
     return "".join("<p>" + esc(p).replace("\n", "<br>") + "</p>" for p in re.split(r"\n\s*\n",text.strip()) if p.strip())
 
-def layout(title, description, inner, canonical, cover=""):
+def structured_data(kind, title, description, canonical, cover=""):
+    data = {
+        "@context": "https://schema.org",
+        "@type": kind,
+        "name": title,
+        "description": description[:250],
+        "url": canonical,
+        "inLanguage": "ru",
+    }
+    if kind == "CreativeWork":
+        data["genre"] = "Художественный рассказ"
+        data["isPartOf"] = {"@type": "WebSite", "name": TITLE, "url": BASE+"/"}
+        if cover:
+            data["image"] = cover
+    # Do not let text in story titles or descriptions close the script element.
+    payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    return '<script type="application/ld+json">'+payload+'</script>'
+
+def social_metadata(title, description, canonical, cover="", story=False):
+    tags = {
+        "og:type": "article" if story else "website",
+        "og:site_name": TITLE,
+        "og:url": canonical,
+        "og:description": description[:250],
+    }
+    if cover:
+        tags["og:image"] = cover
+        tags["og:image:alt"] = "Иллюстрация к рассказу «"+title+"»"
+    return "".join(f'<meta property="{key}" content="{esc(value, quote=True)}">' for key,value in tags.items()) + (
+        '<meta name="twitter:card" content="summary_large_image">' if cover else '<meta name="twitter:card" content="summary">'
+    )
+
+def layout(title, description, inner, canonical, cover="", story=False):
     return (
         '<!doctype html><html lang="ru"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#141311">'
         '<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">'
         f'<title>{esc(title)} — {TITLE}</title><meta name="description" content="{esc(description[:250], quote=True)}">'
         f'<link rel="canonical" href="{esc(canonical, quote=True)}"><meta property="og:title" content="{esc(title, quote=True)}">'
-        + (f'<meta property="og:image" content="{esc(cover, quote=True)}">' if cover else '')
+        + social_metadata(title, description, canonical, cover, story)
+        + structured_data("CreativeWork" if story else "CollectionPage", title, description, canonical, cover)
         + f'<link rel="alternate" type="application/rss+xml" title="{TITLE}" href="{BASE}/dzen.xml"><style>{CSS}{SOCIAL_CSS}{CLOCK_CSS}</style></head>'
         f'<body><header><div class="head-inner"><a class="brand" href="/">Дневники <em>памяти</em></a>{CLOCK_HTML}<nav aria-label="Основная навигация"><a href="/">Видео</a><a class="active" href="/read/" aria-current="page">Истории</a>{SOCIAL_HEADER}</nav></div></header><main>{inner}</main>'
         f'<footer><div class="footer-inner"><span>© Дневники памяти<br><small>Все права защищены автором.</small></span><nav aria-label="Социальные сети и ссылки">{SOCIAL_FOOTER}</nav></div></footer>{WINTER}{CLOCK_JS}</body></html>'
@@ -459,7 +492,7 @@ def main():
         related = '<section class="related"><h2>Ещё истории</h2><div class="list">'+''.join(card_for(r) for r in related_rows)+'</div></section>' if related_rows else ''
         web_formatted = '<p><em>Художественный рассказ</em></p>' + figure + '<div id="story-text">' + article_markup(story) + '</div>' + signature
         body = f'<div class="read-progress" aria-hidden="true"></div><div class="reader"><nav class="crumb"><a href="/read/">← Все истории</a></nav><article>{meta_for(row)}<h1>{esc(title)}</h1>{tools}{web_formatted}</article>'+COMMENTS_HTML.replace('__STORY_ID__', esc(slug, quote=True))+related+'</div>'+READER_JS
-        (read/(slug+".html")).write_text(layout(title,description,body,url,cover),encoding="utf-8")
+        (read/(slug+".html")).write_text(layout(title,description,body,url,cover,story=True),encoding="utf-8")
         cards.append(card_for(row))
         if feed_count >= 100 or title in seen_titles:
             continue
@@ -486,15 +519,34 @@ def main():
         + hero_for(sorted_rows[0])
         + '<div class="toolbar"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg><input id="story-search" type="search" placeholder="Поиск по названию и сюжету" aria-label="Поиск рассказов"></label><select id="story-sort" aria-label="Сортировка"><option value="new">Сначала новые</option><option value="old">Сначала старые</option></select></div>'
         + f'<p class="count" id="story-count" aria-live="polite" hidden>Рассказов: {len(cards)}</p><div class="list">'+"".join(cards)+'</div><div id="story-empty" class="empty" hidden>Ничего не найдено. Попробуйте другой запрос.</div><div class="more-wrap"><button id="show-more" class="button outline" type="button" hidden>Показать ещё</button></div>'+ARCHIVE_JS)
-    (read/"index.html").write_text(layout("Читать истории","Архив оригинальных рассказов",archive,BASE+"/read/"),encoding="utf-8")
+    (read/"index.html").write_text(layout("Жизненные истории — читать рассказы","Оригинальные художественные рассказы о семье, любви, родителях, детях и судьбах людей. Читайте бесплатно: выбирайте новую историю или найдите рассказ в архиве.",archive,BASE+"/read/"),encoding="utf-8")
+
+    # List only public canonical reading pages that were actually generated.
+    sitemap_ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
+    sitemap = ET.Element("urlset", {"xmlns": sitemap_ns})
+    for url in [BASE+"/", BASE+"/read/"] + [BASE+"/read/"+r[0]+".html" for r in sorted_rows]:
+        add(ET.SubElement(sitemap, "url"), "loc", url)
+    ET.indent(sitemap, space="  ")
+    ET.ElementTree(sitemap).write(OUT/"sitemap.xml", encoding="utf-8", xml_declaration=True)
+    (OUT/"robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: "+BASE+"/sitemap.xml\n", encoding="utf-8")
     ET.indent(rss,space="  ")
     ET.ElementTree(rss).write(OUT/"dzen.xml",encoding="utf-8",xml_declaration=True)
     index = OUT/"index.html"
     content = index.read_text(encoding="utf-8")
+    home_title = "Дневники памяти — жизненные истории, читать и смотреть"
+    home_description = "Бесплатные оригинальные художественные рассказы о жизни, семье, любви и человеческих судьбах. Читайте новые истории и смотрите видео «Дневники памяти»."
+    content = re.sub(r"<title>.*?</title>", f"<title>{esc(home_title)}</title>", content, count=1)
+    content = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{esc(home_description, quote=True)}">', content, count=1)
+    content = re.sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{esc(home_title, quote=True)}">', content, count=1)
+    content = re.sub(r'<meta property="og:description" content="[^"]*">', "", content, count=1)
+    content = content.replace("</head>", f'<link rel="canonical" href="{BASE}/">'+social_metadata(home_title, home_description, BASE+"/")+structured_data("WebSite", TITLE, home_description, BASE+"/")+"</head>", 1)
+    latest_links = "".join(f'<li><a href="/read/{r[0]}.html">{esc(r[2])}</a></li>' for r in sorted_rows[:3])
+    latest_section = '<section class="container latest-reading"><h2>Новые рассказы для чтения</h2><ul>'+latest_links+'</ul><a class="btn btn-outline" href="/read/">Все рассказы →</a></section>'
+    content = content.replace('<section class="container catalog" id="stories">', latest_section+'<section class="container catalog" id="stories">', 1)
     content = content.replace("</head>",f'<link rel="alternate" type="application/rss+xml" title="{TITLE}" href="{BASE}/dzen.xml"></head>',1)
     content = content.replace('<a href="#stories">Все истории</a>','<a href="#stories">Видео</a><a href="/read/">Истории</a>',1)
     content = content.replace('<div class="actions"><a class="btn btn-gold"','<div class="actions"><a class="btn btn-outline" href="/read/">Читать рассказы</a><a class="btn btn-gold"',1)
-    content = content.replace("</style>", SOCIAL_CSS + CLOCK_CSS + "</style>", 1)
+    content = content.replace("</style>", SOCIAL_CSS + CLOCK_CSS + ".latest-reading{padding-top:24px;padding-bottom:24px}.latest-reading h2{font:700 28px/1.2 Georgia,serif;margin:0 0 12px}.latest-reading ul{padding-left:20px;margin:0 0 16px}.latest-reading li{margin:8px 0}.latest-reading li a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}" + "</style>", 1)
     content = content.replace('<nav class="nav" aria-label="Основная навигация">', CLOCK_HTML + '\n<nav class="nav" aria-label="Основная навигация">', 1)
     content = content.replace(f'<a href="{TG}" target="_blank" rel="noopener">Telegram</a>', SOCIAL_HEADER, 1)
     content = content.replace(f'<a href="{YT}" target="_blank" rel="noopener">YouTube ↗</a><a href="{TG}" target="_blank" rel="noopener">Telegram ↗</a>', SOCIAL_FOOTER, 1)
