@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2026-12-24T16:48:41.027651+00:00",
+  "checkedAt": "2026-12-24T21:40:17.630437+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 53
+      "ms": 184
     },
     {
       "path": "/read/",
       "ok": false,
       "http": 200,
-      "ms": 14
+      "ms": 11
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 47
+      "ms": 176
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 86
+      "ms": 316
     }
   ],
   "queue": [
@@ -135,7 +135,7 @@
     {
       "file": "20261223T21.json",
       "title": "Дорожка для тех, кто держится за бортик",
-      "status": "ready",
+      "status": "recorded",
       "parts": 4,
       "image": true
     },
@@ -277,14 +277,14 @@
     "pages": {
       "status": "completed",
       "conclusion": "success",
-      "updated_at": "2026-12-24T15:46:59Z",
-      "id": 51617894208
+      "updated_at": "2026-12-24T20:54:32Z",
+      "id": 51665252600
     },
     "telegram": {
       "status": "completed",
       "conclusion": "success",
-      "updated_at": "2026-12-24T13:09:25Z",
-      "id": 51589818628
+      "updated_at": "2026-12-24T18:39:00Z",
+      "id": 51645464555
     },
     "backup": {
       "status": "completed",
@@ -329,7 +329,12 @@
       "at": "2026-12-24T16:48:51.108563+00:00",
       "action": "rebuild",
       "result": "dispatched"
+    },
+    {
+      "at": "2026-12-24T21:40:25.226730+00:00",
+      "action": "rebuild",
+      "result": "reserved"
     }
   ],
-  "lastRepairAt": "2026-12-24T16:48:47.838075+00:00"
+  "lastRepairAt": "2026-12-24T21:40:25.226715+00:00"
 }
