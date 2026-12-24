@@ -14,15 +14,11 @@
     "part_message_ids": [
       106,
       107,
-      108
+      108,
+      109
     ],
     "photo_message_id": 105,
-    "last_confirmed_at": "2026-12-24T18:02:45.156899+00:00",
-    "in_flight": {
-      "kind": "part",
-      "index": 3,
-      "started_at": "2026-12-24T18:05:45.157036+00:00"
-    }
+    "last_confirmed_at": "2026-12-24T18:05:47.119221+00:00"
   },
   "last_message_id": 104,
   "published_stories": [
