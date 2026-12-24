@@ -82,7 +82,9 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           site = Path('_site')
-          tag = '<script type="module" src="/site-tools.js"></script>'
+          import hashlib
+          version = hashlib.sha256((site/'site-tools.js').read_bytes()).hexdigest()[:12]
+          tag = '<script type="module" src="/site-tools.js?v=' + version + '"></script>'
           for path in site.rglob('*.html'):
               html = path.read_text(encoding='utf-8')
               assert '</body>' in html, str(path)
