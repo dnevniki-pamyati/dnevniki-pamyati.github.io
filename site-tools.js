@@ -1,6 +1,6 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
-import {getFirestore,doc,getDocFromServer,getDocsFromServer,collection,query,limit,setDoc,serverTimestamp,writeBatch,increment} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import {getFirestore,doc,getDocFromServer,getDocsFromServer,collection,query,limit,setDoc,serverTimestamp,writeBatch,increment,runTransaction} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 const config={apiKey:"AIzaSyB0o3Wsdg9rVDXuGZ_WCvZ6szFc_jvlVIA",authDomain:"dnevniki-pamyati-comments.firebaseapp.com",projectId:"dnevniki-pamyati-comments",appId:"1:738010472475:web:05c79a5006052808ca58be",messagingSenderId:"738010472475"};
 const app=initializeApp(config,'site-traffic'),db=getFirestore(app),key='dp-traffic-consent-v1';
 const path=location.pathname, slug=path.match(/^\/read\/(\d{8}T\d{2}(?:-[A-Za-z0-9_-]{1,40})?)\.html$/)?.[1];
@@ -50,7 +50,7 @@ function setupViews(){
   }
 }
 let visitorPromise;
-function anonymousUser(){if(pref()!=='yes')return Promise.resolve(null);if(!visitorPromise){const auth=getAuth(app);visitorPromise=(async()=>{await auth.authStateReady();if(pref()!=='yes')return null;return auth.currentUser||(await signInAnonymously(auth)).user;})().finally(()=>{visitorPromise=null})}return visitorPromise;}
+function anonymousUser(forVote=false){if(!forVote&&pref()!=='yes')return Promise.resolve(null);if(!visitorPromise){const auth=getAuth(app);visitorPromise=(async()=>{await auth.authStateReady();if(!forVote&&pref()!=='yes')return null;return auth.currentUser||(await signInAnonymously(auth)).user;})().finally(()=>{visitorPromise=null})}return visitorPromise;}
 let countingView=false;
 async function recordStoryView(){
   if(!slug||countingView||pref()!=='yes'||document.visibilityState==='hidden')return;
@@ -67,11 +67,87 @@ async function recordStoryView(){
   }catch(e){console.debug('Story counter unavailable or already counted:',e.code||'error')}
   finally{countingView=false}
 }
+
+/* Story reactions: public totals, private per-browser votes, atomic updates. */
+const reactionNodes=new Map(),reactionReads=new Map();
+const emptyTotals=()=>({likes:0,ratingCount:0,ratingSum:0});
+const emptyVote=()=>({liked:0,rating:0});
+const scoreFormat=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1});
+function validTotals(d){return d&&['likes','ratingCount','ratingSum'].every(k=>Number.isSafeInteger(d[k])&&d[k]>=0)&&d.ratingSum>=d.ratingCount&&d.ratingSum<=5*d.ratingCount}
+function reactionText(d){return d?'♥ '+formatViews.format(d.likes)+' · ★ '+(d.ratingCount?scoreFormat.format(d.ratingSum/d.ratingCount)+' / 5 ('+formatViews.format(d.ratingCount)+')':'Нет оценок'):'Лайки и оценки недоступны'}
+function paintReactions(id,d){for(const el of reactionNodes.get(id)||[])el.textContent=reactionText(d)}
+function readReactions(id,refresh=false){
+  if(!refresh&&reactionReads.has(id))return reactionReads.get(id);
+  const job=getDocFromServer(doc(db,'storyReactions',id)).then(s=>{const d=s.exists()?s.data():emptyTotals();if(!validTotals(d))throw Error('invalid totals');if(reactionReads.get(id)===job)paintReactions(id,d);return d}).catch(()=>{if(reactionReads.get(id)===job)paintReactions(id,null);return null});
+  reactionReads.set(id,job);return job;
+}
+function addReactionLabel(meta,id,observer){
+  if(!meta||!id||meta.querySelector('[data-reaction-story]'))return;
+  const el=make('span','♥ — · ★ —');el.dataset.reactionStory=id;el.className='dp-reaction-summary';meta.append(el);
+  if(!reactionNodes.has(id))reactionNodes.set(id,[]);reactionNodes.get(id).push(el);
+  if(observer)observer.observe(el);else readReactions(id);
+}
+function setupReactions(){
+  const style=make('style');
+  style.textContent='.dp-reaction-summary{white-space:normal;color:var(--gold,#e4b96c);font:600 13px/1.5 system-ui}.dp-reactions{margin:12px 0 30px;padding:20px;border:1px solid var(--line,#43382a);border-radius:14px;background:var(--panel,#24201b);color:var(--ink,#f6ecdf);font:14px/1.5 system-ui}.dp-reactions h2{font:600 23px/1.2 Georgia,serif;margin:0 0 9px}.dp-reactions .dp-reaction-row{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:12px 0}.dp-reactions button{min-height:44px;min-width:44px;border:1px solid var(--line,#6a5336);border-radius:9px;background:var(--bg,#151412);color:var(--ink,#f6ecdf);cursor:pointer;padding:8px 13px;font:600 14px system-ui}.dp-reactions button:focus-visible{outline:2px solid var(--gold,#e4b96c);outline-offset:3px}.dp-reactions button:disabled{opacity:.55;cursor:wait}.dp-reactions button[aria-pressed="true"]{color:#24190b;background:var(--gold,#e4b96c);border-color:var(--gold,#e4b96c)}.dp-reactions .dp-stars{display:inline-flex;gap:4px;flex-wrap:wrap}.dp-reactions .dp-stars button{font-size:22px;padding:5px 8px;color:var(--gold,#e4b96c)}.dp-reactions .dp-stars button[aria-pressed="true"]{color:#24190b}.dp-reactions .dp-reaction-note,.dp-reactions .dp-reaction-message{font-size:13px;color:var(--muted,#c3b5a5);margin:8px 0 0}.dp-reactions a{color:var(--gold,#e4b96c)}';
+  document.head.append(style);
+  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);readReactions(entry.target.dataset.reactionStory)}},{rootMargin:'120px'}):null;
+  if(slug)addReactionLabel(document.querySelector('.reader article > .meta'),slug,observer);
+  for(const card of document.querySelectorAll('article.card,.hero-story')){const a=card.querySelector('h2 a');if(a)addReactionLabel(card.querySelector('.meta'),keyForLink(a),observer)}
+  const article=document.querySelector('.reader article');
+  if(!slug||!article)return;
+  const panel=make('section');panel.className='dp-reactions';panel.setAttribute('aria-label','Оценить рассказ');
+  const heading=make('h2','Понравился рассказ?');
+  const summary=make('div','Загрузка оценок…');summary.className='dp-reaction-summary';summary.setAttribute('aria-live','polite');
+  if(!reactionNodes.has(slug))reactionNodes.set(slug,[]);reactionNodes.get(slug).push(summary);
+  const row=make('div');row.className='dp-reaction-row';
+  const like=make('button','♡ Нравится');like.type='button';like.setAttribute('aria-pressed','false');
+  const stars=make('div');stars.className='dp-stars';stars.setAttribute('role','group');stars.setAttribute('aria-label','Оценка от одной до пяти звёзд');
+  const starButtons=Array.from({length:5},(_,i)=>{const b=make('button','☆');b.type='button';b.setAttribute('aria-label','Оценить на '+(i+1)+' из 5');b.setAttribute('aria-pressed','false');stars.append(b);return b});
+  row.append(like,stars);
+  const message=make('p');message.className='dp-reaction-message';message.setAttribute('role','status');
+  const note=make('p','Один лайк и одна оценка на браузер. Оценку можно изменить, лайк — отменить. При голосовании создаётся гостевой идентификатор. ');note.className='dp-reaction-note';const privacy=make('a','Подробнее');privacy.href='/privacy.html';note.append(privacy);
+  panel.append(heading,summary,row,message,note);article.after(panel);
+  let own=emptyVote(),busy=true;
+  const buttons=[like,...starButtons];
+  const showOwn=()=>{like.textContent=own.liked?'♥ Нравится':'♡ Нравится';like.setAttribute('aria-pressed',String(!!own.liked));starButtons.forEach((b,i)=>{b.textContent=i<own.rating?'★':'☆';b.setAttribute('aria-pressed',String(i+1===own.rating))})};
+  const disable=v=>buttons.forEach(b=>b.disabled=v);
+  const voteRef=user=>doc(db,'storyReactionVotes',user.uid,'stories',slug);
+  async function vote(kind,value){
+    if(busy)return;busy=true;disable(true);message.textContent='Сохраняем…';
+    try{
+      const user=await anonymousUser(true)||await anonymousUser(true);if(!user?.isAnonymous)throw Error('guest unavailable');
+      const personal=voteRef(user),total=doc(db,'storyReactions',slug);
+      const result=await runTransaction(db,async tx=>{
+        const v=await tx.get(personal),t=await tx.get(total);const before=v.exists()?v.data():emptyVote(),totals=t.exists()?t.data():emptyTotals();
+        if(!validTotals(totals)||![0,1].includes(before.liked)||!Number.isInteger(before.rating)||before.rating<0||before.rating>5)throw Error('invalid vote');
+        const after={liked:kind==='like'?1-before.liked:before.liked,rating:kind==='rating'?value:before.rating};
+        const updated={likes:totals.likes+after.liked-before.liked,ratingCount:totals.ratingCount+Number(after.rating>0)-Number(before.rating>0),ratingSum:totals.ratingSum+after.rating-before.rating};
+        if(after.liked!==before.liked||after.rating!==before.rating){tx.set(personal,{...after,at:serverTimestamp()});tx.set(total,{...updated,at:serverTimestamp()})}
+        return {after,updated};
+      });
+      own=result.after;showOwn();paintReactions(slug,result.updated);message.textContent=kind==='like'&&!own.liked?'Лайк убран.':'Спасибо! Ваш голос учтён.';await readReactions(slug,true);
+    }catch(e){message.textContent='Не удалось сохранить голос. Попробуйте позже.';console.debug('Story reaction unavailable:',e.code||'error')}
+    finally{busy=false;disable(false)}
+  }
+  like.onclick=()=>vote('like');starButtons.forEach((b,i)=>b.onclick=()=>vote('rating',i+1));
+  disable(true);
+  (async()=>{try{
+    const totals=await readReactions(slug);if(!totals){message.textContent='Голосование пока недоступно.';return}
+    const auth=getAuth(app);await auth.authStateReady();if(auth.currentUser?.isAnonymous){const v=await getDocFromServer(voteRef(auth.currentUser));if(v.exists())own=v.data()}
+    showOwn();busy=false;disable(false);
+  }catch{message.textContent='Не удалось загрузить оценки. Обновите страницу.'}})();
+}
+
 if(page==='privacy'){
   const heading=[...document.querySelectorAll('h2')].find(e=>e.textContent==='Статистика посещений');
   const p=heading?.nextElementSibling;
   if(p?.tagName==='P')p.textContent+=' Публично показывается только суммарное число учтённых просмотров каждого рассказа. Для защиты от повторных просмотров сохраняется время последнего учтённого чтения для псевдонимного идентификатора; оно недоступно другим посетителям. Один браузер учитывается для рассказа не чаще одного раза за 24 часа.';
 }
+if(page==='privacy'){
+  const h=make('h2','Лайки и оценки рассказов'),p=make('p','Если вы нажимаете «Нравится» или выбираете звёзды, Firebase создаёт или использует псевдонимный гостевой идентификатор браузера. Для предотвращения повторных голосов сохраняются выбранный лайк, оценка и время последнего изменения. Другие посетители видят только общие суммы и среднюю оценку. Голосование не требует согласия на статистику посещений; без голосования новый идентификатор для этой функции не создаётся. Лайк можно отменить, оценку изменить. При очистке данных браузера или использовании другого устройства возможен новый гостевой идентификатор.');
+  const before=[...document.querySelectorAll('h2')].find(e=>e.textContent==='Комментарии');if(before)before.before(h,p);
+}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')recordStoryView()});
 
-setupViews();banner();consent();applyEditor();applyStoryEdits();
+setupViews();setupReactions();banner();consent();applyEditor();applyStoryEdits();

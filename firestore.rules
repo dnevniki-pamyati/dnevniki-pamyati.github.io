@@ -123,6 +123,51 @@ service cloud.firestore {
         && request.time >= resource.data.at + duration.value(86400, 's');
     }
 
+
+    // Общие реакции и личный голос: только один гостевой голос на рассказ.
+    // Счётчики можно изменить исключительно вместе с соответствующим голосом.
+    function validReactionVote(v) {
+      return v.keys().hasAll(['liked','rating','at'])
+        && v.keys().hasOnly(['liked','rating','at'])
+        && v.liked is int && v.liked in [0,1]
+        && v.rating is int && v.rating >= 0 && v.rating <= 5
+        && v.at == request.time;
+    }
+    function validReactionTotal(t) {
+      return t.keys().hasAll(['likes','ratingCount','ratingSum','at'])
+        && t.keys().hasOnly(['likes','ratingCount','ratingSum','at'])
+        && t.likes is int && t.likes >= 0
+        && t.ratingCount is int && t.ratingCount >= 0
+        && t.ratingSum is int && t.ratingSum >= t.ratingCount
+        && t.ratingSum <= 5 * t.ratingCount
+        && t.at == request.time;
+    }
+    function reactionChange(storyId, uid) {
+      let vp = /databases/$(database)/documents/storyReactionVotes/$(uid)/stories/$(storyId);
+      let tp = /databases/$(database)/documents/storyReactions/$(storyId);
+      let oldV = exists(vp) ? get(vp).data : {'liked':0,'rating':0};
+      let oldT = exists(tp) ? get(tp).data : {'likes':0,'ratingCount':0,'ratingSum':0};
+      let v = getAfter(vp).data;
+      let t = getAfter(tp).data;
+      return validReactionVote(v) && validReactionTotal(t)
+        && (v.liked != oldV.liked || v.rating != oldV.rating)
+        && t.likes == oldT.likes + v.liked - oldV.liked
+        && t.ratingCount == oldT.ratingCount + (v.rating > 0 ? 1 : 0) - (oldV.rating > 0 ? 1 : 0)
+        && t.ratingSum == oldT.ratingSum + v.rating - oldV.rating;
+    }
+    match /storyReactions/{storyId} {
+      allow get: if validViewStory(storyId);
+      allow list, delete: if false;
+      allow create, update: if anonymousVisitor() && validViewStory(storyId)
+        && reactionChange(storyId, request.auth.uid);
+    }
+    match /storyReactionVotes/{uid}/stories/{storyId} {
+      allow get: if anonymousVisitor() && request.auth.uid == uid && validViewStory(storyId);
+      allow list, delete: if false;
+      allow create, update: if anonymousVisitor() && request.auth.uid == uid
+        && validViewStory(storyId) && reactionChange(storyId, uid);
+    }
+
     match /siteVisits/{visitId} {
       allow create: if request.auth != null
         && request.auth.token.firebase.sign_in_provider == 'anonymous'
