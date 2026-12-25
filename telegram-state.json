@@ -5,8 +5,14 @@
     "Msruj2fK1RQ"
   ],
   "fallback_index": 1,
-  "last_slot": "2026-12-24T23",
-  "pending": null,
+  "last_slot": "2026-12-25T02",
+  "pending": {
+    "key": "20261223T23.json",
+    "sha256": "788378ce55a3a337ab8bf2e4bd8e9380c05d3856a58c7ffa52b2ef1889622304",
+    "checkpoint_version": 2,
+    "reserved_at": "2026-12-25T02:45:12.549204+00:00",
+    "part_message_ids": []
+  },
   "last_message_id": 116,
   "published_stories": [
     "20261222T16-seed.txt",
@@ -29,9 +35,10 @@
     "20261223T19.json",
     "20261223T20.json",
     "20261223T21.json",
-    "20261223T22.json"
+    "20261223T22.json",
+    "20261223T23.json"
   ],
-  "last_story_slot": "2026-12-24T22",
+  "last_story_slot": "2026-12-25T02",
   "seed_footer_updated": true,
   "welcome_cover_installed": true,
   "welcome_pending": false,
