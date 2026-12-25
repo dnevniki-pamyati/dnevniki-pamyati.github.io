@@ -2,11 +2,15 @@
   "announced": [
     "2tY1CveoHJ0",
     "CYZ-SdFq308",
-    "Msruj2fK1RQ"
+    "Msruj2fK1RQ",
+    "tq5zk2DWcQg"
   ],
   "fallback_index": 1,
-  "last_slot": "2026-12-25T05",
-  "pending": null,
+  "last_slot": "2026-12-25T09",
+  "pending": {
+    "key": "tq5zk2DWcQg",
+    "sha256": "37059ae2ea56f2d64235085633ce62d5ec389b7479f68a1d959e07cbaaca988d"
+  },
   "last_message_id": 126,
   "published_stories": [
     "20261222T16-seed.txt",
