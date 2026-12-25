@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2026-12-25T01:50:28.916167+00:00",
+  "checkedAt": "2026-12-25T08:13:01.674608+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 148
+      "ms": 176
     },
     {
       "path": "/read/",
       "ok": false,
       "http": 200,
-      "ms": 11
+      "ms": 45
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 173
+      "ms": 51
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 137
+      "ms": 250
     }
   ],
   "queue": [
@@ -114,14 +114,14 @@
     {
       "file": "20261224T00.json",
       "title": "Подпись на обратной стороне",
-      "status": "ready",
+      "status": "recorded",
       "parts": 3,
       "image": true
     },
     {
       "file": "20261223T23.json",
       "title": "Калитка шириной в одну тачку",
-      "status": "ready",
+      "status": "recorded",
       "parts": 4,
       "image": true
     },
@@ -277,14 +277,14 @@
     "pages": {
       "status": "completed",
       "conclusion": "success",
-      "updated_at": "2026-12-25T00:58:50Z",
-      "id": 51697941690
+      "updated_at": "2026-12-25T07:29:44Z",
+      "id": 51747567526
     },
     "telegram": {
       "status": "completed",
       "conclusion": "success",
-      "updated_at": "2026-12-24T23:25:54Z",
-      "id": 51686023707
+      "updated_at": "2026-12-25T05:50:10Z",
+      "id": 51733969982
     },
     "backup": {
       "status": "completed",
@@ -349,7 +349,12 @@
       "at": "2026-12-25T01:50:39.886501+00:00",
       "action": "rebuild",
       "result": "dispatched"
+    },
+    {
+      "at": "2026-12-25T08:13:09.129019+00:00",
+      "action": "rebuild",
+      "result": "reserved"
     }
   ],
-  "lastRepairAt": "2026-12-25T01:50:36.285839+00:00"
+  "lastRepairAt": "2026-12-25T08:13:09.129004+00:00"
 }
