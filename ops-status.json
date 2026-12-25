@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2026-12-25T08:13:01.674608+00:00",
+  "checkedAt": "2026-12-25T15:45:20.835601+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 176
+      "ms": 151
     },
     {
       "path": "/read/",
       "ok": false,
       "http": 200,
-      "ms": 45
+      "ms": 16
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 51
+      "ms": 261
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 250
+      "ms": 264
     }
   ],
   "queue": [
@@ -107,7 +107,7 @@
     {
       "file": "20261224T01.json",
       "title": "Комната с окном на север",
-      "status": "ready",
+      "status": "recorded",
       "parts": 3,
       "image": true
     },
@@ -277,14 +277,14 @@
     "pages": {
       "status": "completed",
       "conclusion": "success",
-      "updated_at": "2026-12-25T07:29:44Z",
-      "id": 51747567526
+      "updated_at": "2026-12-25T15:02:54Z",
+      "id": 51803875023
     },
     "telegram": {
       "status": "completed",
       "conclusion": "success",
-      "updated_at": "2026-12-25T05:50:10Z",
-      "id": 51733969982
+      "updated_at": "2026-12-25T13:38:30Z",
+      "id": 51792815348
     },
     "backup": {
       "status": "completed",
@@ -359,7 +359,12 @@
       "at": "2026-12-25T08:13:12.344216+00:00",
       "action": "rebuild",
       "result": "dispatched"
+    },
+    {
+      "at": "2026-12-25T15:45:28.114298+00:00",
+      "action": "rebuild",
+      "result": "reserved"
     }
   ],
-  "lastRepairAt": "2026-12-25T08:13:09.129004+00:00"
+  "lastRepairAt": "2026-12-25T15:45:28.114284+00:00"
 }
