@@ -14,15 +14,11 @@
     "reserved_at": "2026-12-25T21:41:44.376569+00:00",
     "part_message_ids": [
       135,
-      136
+      136,
+      137
     ],
     "photo_message_id": 134,
-    "last_confirmed_at": "2026-12-25T21:44:54.011564+00:00",
-    "in_flight": {
-      "kind": "part",
-      "index": 2,
-      "started_at": "2026-12-25T21:47:54.011697+00:00"
-    }
+    "last_confirmed_at": "2026-12-25T21:47:56.157074+00:00"
   },
   "last_message_id": 133,
   "published_stories": [
