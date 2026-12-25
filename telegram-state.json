@@ -7,11 +7,8 @@
   ],
   "fallback_index": 1,
   "last_slot": "2026-12-25T13",
-  "pending": {
-    "key": "ezpabKmpHig",
-    "sha256": "1c2fe51f38b83dfc2b29cf05fe98c4c50f9ce4201e761136623ed1b1c4e6fb3d"
-  },
-  "last_message_id": 131,
+  "pending": null,
+  "last_message_id": 132,
   "published_stories": [
     "20261222T16-seed.txt",
     "20261222T17.json",
