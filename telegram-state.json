@@ -17,7 +17,12 @@
       120
     ],
     "photo_message_id": 117,
-    "last_confirmed_at": "2026-12-25T02:51:23.660546+00:00"
+    "last_confirmed_at": "2026-12-25T02:51:23.660546+00:00",
+    "in_flight": {
+      "kind": "part",
+      "index": 3,
+      "started_at": "2026-12-25T02:54:23.660656+00:00"
+    }
   },
   "last_message_id": 116,
   "published_stories": [
