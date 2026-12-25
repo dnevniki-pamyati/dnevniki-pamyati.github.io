@@ -12,15 +12,11 @@
     "checkpoint_version": 2,
     "reserved_at": "2026-12-25T05:43:50.939187+00:00",
     "part_message_ids": [
-      123
+      123,
+      124
     ],
     "photo_message_id": 122,
-    "last_confirmed_at": "2026-12-25T05:43:57.014846+00:00",
-    "in_flight": {
-      "kind": "part",
-      "index": 1,
-      "started_at": "2026-12-25T05:46:57.015006+00:00"
-    }
+    "last_confirmed_at": "2026-12-25T05:46:59.056449+00:00"
   },
   "last_message_id": 121,
   "published_stories": [
