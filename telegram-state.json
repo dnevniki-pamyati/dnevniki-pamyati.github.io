@@ -7,8 +7,11 @@
     "NFjMnAxyNbo"
   ],
   "fallback_index": 1,
-  "last_slot": "2026-12-26T10",
-  "pending": null,
+  "last_slot": "2026-12-26T12",
+  "pending": {
+    "key": "vX02nvyLvmg",
+    "sha256": "11883c55f7e4dd6e8280c08408e7209af60f40c8404beb53c587dfc2435bf892"
+  },
   "last_message_id": 145,
   "published_stories": [
     "20261222T16-seed.txt",
@@ -60,8 +63,9 @@
     "rzHW-LLdUJY",
     "nDGyHmlM5Hw",
     "42OE-UIyDt8",
-    "1tRN_9L059k"
+    "1tRN_9L059k",
+    "vX02nvyLvmg"
   ],
-  "last_promo_at": "2026-12-26T08:05:11.112504+00:00",
+  "last_promo_at": "2026-12-26T12:06:29.065501+00:00",
   "publishing_config_initialized": true
 }
