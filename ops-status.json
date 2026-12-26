@@ -1,32 +1,46 @@
 {
-  "checkedAt": "2026-12-25T20:55:00.921885+00:00",
+  "checkedAt": "2026-12-26T00:51:32.102885+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 257
+      "ms": 95
     },
     {
       "path": "/read/",
       "ok": false,
       "http": 200,
-      "ms": 231
+      "ms": 36
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 218
+      "ms": 155
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 452
+      "ms": 366
     }
   ],
   "queue": [
+    {
+      "file": "20261226T00.json",
+      "title": "Сын приехал на вокзал, чтобы уговорить мать отказаться от поездки",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261225T23.json",
+      "title": "За старой лампой пришёл человек, которого она когда-то выгнала из дома",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261224T12.json",
       "title": "В списке гостей на день рождения дочери её имя было зачёркнуто",
@@ -100,7 +114,7 @@
     {
       "file": "20261224T02.json",
       "title": "Два дома на одном листе",
-      "status": "ready",
+      "status": "recorded",
       "parts": 3,
       "image": true
     },
@@ -277,14 +291,14 @@
     "pages": {
       "status": "completed",
       "conclusion": "success",
-      "updated_at": "2026-12-25T20:30:05Z",
-      "id": 51843697696
+      "updated_at": "2026-12-26T00:28:35Z",
+      "id": 51870832264
     },
     "telegram": {
       "status": "completed",
       "conclusion": "success",
-      "updated_at": "2026-12-25T19:43:04Z",
-      "id": 51838201275
+      "updated_at": "2026-12-26T00:08:35Z",
+      "id": 51868684628
     },
     "backup": {
       "status": "completed",
@@ -379,7 +393,12 @@
       "at": "2026-12-25T20:55:12.837197+00:00",
       "action": "rebuild",
       "result": "dispatched"
+    },
+    {
+      "at": "2026-12-26T00:51:39.835333+00:00",
+      "action": "rebuild",
+      "result": "reserved"
     }
   ],
-  "lastRepairAt": "2026-12-25T20:55:09.313429+00:00"
+  "lastRepairAt": "2026-12-26T00:51:39.835320+00:00"
 }
