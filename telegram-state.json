@@ -4,11 +4,15 @@
     "CYZ-SdFq308",
     "Msruj2fK1RQ",
     "tq5zk2DWcQg",
-    "NFjMnAxyNbo"
+    "NFjMnAxyNbo",
+    "wztPeel-frY"
   ],
   "fallback_index": 1,
-  "last_slot": "2026-12-27T06",
-  "pending": null,
+  "last_slot": "2026-12-27T10",
+  "pending": {
+    "key": "wztPeel-frY",
+    "sha256": "a2158a9f3a4da5d3ef1c5825252f3ac3e0112de454158c7a5610702f16792347"
+  },
   "last_message_id": 163,
   "published_stories": [
     "20261222T16-seed.txt",
