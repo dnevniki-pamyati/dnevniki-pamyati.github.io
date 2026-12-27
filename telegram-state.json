@@ -16,7 +16,12 @@
     "reserved_at": "2026-12-27T13:00:04.651538+00:00",
     "part_message_ids": [],
     "photo_message_id": 166,
-    "last_confirmed_at": "2026-12-27T13:00:09.122071+00:00"
+    "last_confirmed_at": "2026-12-27T13:00:09.122071+00:00",
+    "in_flight": {
+      "kind": "part",
+      "index": 0,
+      "started_at": "2026-12-27T13:00:10.810317+00:00"
+    }
   },
   "last_message_id": 165,
   "published_stories": [
