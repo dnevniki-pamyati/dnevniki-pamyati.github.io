@@ -17,15 +17,11 @@
     "part_message_ids": [
       167,
       168,
-      169
+      169,
+      170
     ],
     "photo_message_id": 166,
-    "last_confirmed_at": "2026-12-27T13:06:17.279718+00:00",
-    "in_flight": {
-      "kind": "part",
-      "index": 3,
-      "started_at": "2026-12-27T13:09:17.279898+00:00"
-    }
+    "last_confirmed_at": "2026-12-27T13:09:19.296193+00:00"
   },
   "last_message_id": 165,
   "published_stories": [
