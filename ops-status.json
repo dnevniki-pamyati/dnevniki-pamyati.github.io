@@ -756,11 +756,6 @@
   },
   "events": [
     {
-      "at": "2026-12-23T11:25:00.774721+00:00",
-      "action": "telegram",
-      "result": "dispatched"
-    },
-    {
       "at": "2026-12-24T09:32:22.573800+00:00",
       "action": "rebuild",
       "result": "reserved"
@@ -954,6 +949,11 @@
       "at": "2026-12-28T20:59:27.262978+00:00",
       "action": "rebuild",
       "result": "reserved"
+    },
+    {
+      "at": "2026-12-28T20:59:29.011857+00:00",
+      "action": "rebuild",
+      "result": "already_running"
     }
   ],
   "lastRepairAt": "2026-12-28T20:59:27.262966+00:00"
