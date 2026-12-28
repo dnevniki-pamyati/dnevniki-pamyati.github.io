@@ -900,6 +900,11 @@
       "at": "2026-12-28T10:26:43.467995+00:00",
       "action": "rebuild",
       "result": "reserved"
+    },
+    {
+      "at": "2026-12-28T10:26:46.905867+00:00",
+      "action": "rebuild",
+      "result": "dispatched"
     }
   ],
   "lastRepairAt": "2026-12-28T10:26:43.467981+00:00"
