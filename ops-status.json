@@ -1,32 +1,81 @@
 {
-  "checkedAt": "2026-12-28T10:26:35.420915+00:00",
+  "checkedAt": "2026-12-28T20:59:06.946376+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 143
+      "ms": 156
     },
     {
       "path": "/read/",
       "ok": false,
       "http": 200,
-      "ms": 41
+      "ms": 67
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 145
+      "ms": 97
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 208
+      "ms": 437
     }
   ],
   "queue": [
+    {
+      "file": "20261228T20.json",
+      "title": "Пожилой читатель каждую неделю продлевал одну детскую книгу. Библиотекарь решила спросить, почему",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261228T19.json",
+      "title": "На собеседование пришла начальница, из-за которой Аделина двенадцать лет назад потеряла работу",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261228T18.json",
+      "title": "Отец тридцать лет строил игрушечную железную дорогу для сына. Когда за ней приехали, он отказался её отдавать",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261228T17.json",
+      "title": "Дочь принесла в фотосалон любимый снимок родителей. Мать попросила оставить на нём только себя",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261228T16.json",
+      "title": "После развода она семь лет не видела падчерицу. Однажды девушка пришла к ней за рецептом",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261228T12.json",
+      "title": "Муж каждое утро уходил на работу в офис. Однажды жена увидела его с лопатой у школы",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261228T11.json",
+      "title": "Брат перевёл сестре деньги за заботу о матери. Она вернула перевод и прислала ему расписание",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261228T09.json",
       "title": "Сын выставил на продажу велосипед, о котором мечтал два года",
@@ -464,7 +513,7 @@
     {
       "file": "20261224T08.json",
       "title": "Она копила на водительские курсы, но муж уже распорядился общими деньгами",
-      "status": "ready",
+      "status": "recorded",
       "parts": 4,
       "image": true
     },
@@ -681,16 +730,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-28T10:12:44Z",
-      "id": 52273279537
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-28T20:59:12Z",
+      "id": 52384328376
     },
     "telegram": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-28T09:00:49Z",
-      "id": 52261716154
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-28T20:59:12Z",
+      "id": 52384328307
     },
     "backup": {
       "status": "completed",
@@ -706,11 +755,6 @@
     "result": "dispatched"
   },
   "events": [
-    {
-      "at": "2026-12-23T11:24:57.481852+00:00",
-      "action": "telegram",
-      "result": "reserved"
-    },
     {
       "at": "2026-12-23T11:25:00.774721+00:00",
       "action": "telegram",
@@ -905,7 +949,12 @@
       "at": "2026-12-28T10:26:46.905867+00:00",
       "action": "rebuild",
       "result": "dispatched"
+    },
+    {
+      "at": "2026-12-28T20:59:27.262978+00:00",
+      "action": "rebuild",
+      "result": "reserved"
     }
   ],
-  "lastRepairAt": "2026-12-28T10:26:43.467981+00:00"
+  "lastRepairAt": "2026-12-28T20:59:27.262966+00:00"
 }
