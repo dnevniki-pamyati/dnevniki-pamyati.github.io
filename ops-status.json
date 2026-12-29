@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2026-12-29T08:31:29.676087+00:00",
+  "checkedAt": "2026-12-29T10:54:24.284612+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 121
+      "ms": 129
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 206
+      "ms": 137
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 53
+      "ms": 111
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 107
+      "ms": 402
     }
   ],
   "queue": [
@@ -583,9 +583,12 @@
     {
       "file": "20261224T10.json",
       "title": "Внук отказался от шахматного турнира, к которому дед готовил его целый год",
-      "status": "ready",
+      "status": "published",
       "parts": 4,
-      "image": true
+      "image": true,
+      "confirmed": 4,
+      "photo_confirmed": true,
+      "finished_at": "2026-12-29T10:54:00.380723+00:00"
     },
     {
       "file": "20261224T09.json",
@@ -822,8 +825,8 @@
     "telegram": {
       "status": "completed",
       "conclusion": "success",
-      "updated_at": "2026-12-29T08:30:49Z",
-      "id": 52482148918
+      "updated_at": "2026-12-29T10:54:08Z",
+      "id": 52503708165
     },
     "backup": {
       "status": "completed",
