@@ -1,32 +1,81 @@
 {
-  "checkedAt": "2026-12-28T20:59:06.946376+00:00",
+  "checkedAt": "2026-12-29T03:33:59.350756+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 156
+      "ms": 298
     },
     {
       "path": "/read/",
       "ok": false,
       "http": 200,
-      "ms": 67
+      "ms": 255
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 97
+      "ms": 153
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 437
+      "ms": 474
     }
   ],
   "queue": [
+    {
+      "file": "20261229T03.json",
+      "title": "На раздаче бесплатных обедов она встретила человека, который когда-то обвинил её сына в краже",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261229T02.json",
+      "title": "Сестра прислала брату таблицу с ценой каждого визита к матери. Он приехал выяснять отношения",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261229T01.json",
+      "title": "Дед нашёл в интернете объявление о продаже скворечников со своим клеймом, хотя ни одного не продавал",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261229T00.json",
+      "title": "Мать принесла дочери обед в офис, но на её рабочем месте уже сидела другая женщина",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261228T23.json",
+      "title": "На свадьбе дочери она увидела рядом со своим местом имя подруги, с которой не разговаривала двенадцать лет",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261228T22.json",
+      "title": "Она пришла в кафе по приглашению дочери, а за её столиком уже сидел незнакомец",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
+    {
+      "file": "20261228T21.json",
+      "title": "После развода муж забирал собаку раз в две недели. Однажды вместо него на пороге появилась другая женщина",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261228T20.json",
       "title": "Пожилой читатель каждую неделю продлевал одну детскую книгу. Библиотекарь решила спросить, почему",
@@ -730,16 +779,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "in_progress",
-      "conclusion": null,
-      "updated_at": "2026-12-28T20:59:12Z",
-      "id": 52384328376
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-29T03:17:46Z",
+      "id": 52439706183
     },
     "telegram": {
-      "status": "in_progress",
-      "conclusion": null,
-      "updated_at": "2026-12-28T20:59:12Z",
-      "id": 52384328307
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-29T03:01:49Z",
+      "id": 52437661264
     },
     "backup": {
       "status": "completed",
@@ -749,17 +798,12 @@
     }
   },
   "lastCommand": {
-    "id": "0781f1d1-99d0-4843-952f-ae9fe246c1bf",
+    "id": "23887437-622c-4ff5-aabe-9b1955f63f75",
     "action": "telegram",
-    "at": "2026-12-23T11:24:57.481837+00:00",
-    "result": "dispatched"
+    "at": "2026-12-29T03:34:08.580458+00:00",
+    "result": "reserved"
   },
   "events": [
-    {
-      "at": "2026-12-24T09:32:22.573800+00:00",
-      "action": "rebuild",
-      "result": "reserved"
-    },
     {
       "at": "2026-12-24T09:32:26.155860+00:00",
       "action": "rebuild",
@@ -954,6 +998,11 @@
       "at": "2026-12-28T20:59:29.011857+00:00",
       "action": "rebuild",
       "result": "already_running"
+    },
+    {
+      "at": "2026-12-29T03:34:08.580472+00:00",
+      "action": "telegram",
+      "result": "reserved"
     }
   ],
   "lastRepairAt": "2026-12-28T20:59:27.262966+00:00"
