@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2026-12-29T16:10:17.532655+00:00",
+  "checkedAt": "2026-12-29T16:14:33.869420+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 122
+      "ms": 182
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 372
+      "ms": 270
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 122
+      "ms": 162
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 248
+      "ms": 376
     }
   ],
   "queue": [
@@ -618,14 +618,12 @@
     {
       "file": "20261224T11.json",
       "title": "Она сделала вид, что не знакома с курьером, а вечером увидела его у своего подъезда",
-      "status": "pending",
+      "status": "published",
       "parts": 4,
       "image": true,
-      "confirmed": 2,
+      "confirmed": 4,
       "photo_confirmed": true,
-      "reserved_at": "2026-12-29T16:04:55.053571+00:00",
-      "last_confirmed_at": "2026-12-29T16:08:06.571697+00:00",
-      "in_flight": null
+      "finished_at": "2026-12-29T16:14:14.413359+00:00"
     },
     {
       "file": "20261224T10.json",
@@ -870,9 +868,9 @@
       "id": 52560299154
     },
     "telegram": {
-      "status": "pending",
+      "status": "in_progress",
       "conclusion": null,
-      "updated_at": "2026-12-29T16:09:22Z",
+      "updated_at": "2026-12-29T16:14:26Z",
       "id": 52560299366
     },
     "backup": {
