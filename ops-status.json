@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2026-12-29T22:04:05.326838+00:00",
+  "checkedAt": "2026-12-29T22:04:34.264946+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 55
+      "ms": 251
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 68
+      "ms": 116
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 149
+      "ms": 115
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 102
+      "ms": 430
     }
   ],
   "queue": [
@@ -649,15 +649,11 @@
       "status": "pending",
       "parts": 4,
       "image": true,
-      "confirmed": 0,
+      "confirmed": 1,
       "photo_confirmed": true,
       "reserved_at": "2026-12-29T22:03:53.998264+00:00",
-      "last_confirmed_at": "2026-12-29T22:03:58.756547+00:00",
-      "in_flight": {
-        "kind": "part",
-        "index": 0,
-        "started_at": "2026-12-29T22:04:00.651851+00:00"
-      }
+      "last_confirmed_at": "2026-12-29T22:04:02.996173+00:00",
+      "in_flight": null
     },
     {
       "file": "20261224T11.json",
@@ -906,9 +902,9 @@
   ],
   "workflows": {
     "pages": {
-      "status": "in_progress",
-      "conclusion": null,
-      "updated_at": "2026-12-29T22:03:48Z",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-29T22:04:21Z",
       "id": 52623494972
     },
     "telegram": {
