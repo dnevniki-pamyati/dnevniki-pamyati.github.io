@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-29T22:04:34.264946+00:00",
+  "checkedAt": "2026-12-29T22:08:16.911846+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 251
+      "ms": 183
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 116
+      "ms": 226
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 115
+      "ms": 58
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 430
+      "ms": 449
     }
   ],
   "queue": [
+    {
+      "file": "20261229T22.json",
+      "title": "Спустя семнадцать лет бывший друг привёз к его гаражу коробку, которую Герман отказался принимать",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261229T21.json",
       "title": "Она принесла в мастерскую детский сапожок, чтобы выяснить, куда исчезают деньги дочери",
@@ -649,10 +656,10 @@
       "status": "pending",
       "parts": 4,
       "image": true,
-      "confirmed": 1,
+      "confirmed": 2,
       "photo_confirmed": true,
       "reserved_at": "2026-12-29T22:03:53.998264+00:00",
-      "last_confirmed_at": "2026-12-29T22:04:02.996173+00:00",
+      "last_confirmed_at": "2026-12-29T22:07:05.476880+00:00",
       "in_flight": null
     },
     {
@@ -902,16 +909,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-29T22:04:21Z",
-      "id": 52623494972
-    },
-    "telegram": {
       "status": "in_progress",
       "conclusion": null,
-      "updated_at": "2026-12-29T22:03:47Z",
-      "id": 52623495033
+      "updated_at": "2026-12-29T22:08:13Z",
+      "id": 52624257578
+    },
+    "telegram": {
+      "status": "pending",
+      "conclusion": null,
+      "updated_at": "2026-12-29T22:08:05Z",
+      "id": 52624257529
     },
     "backup": {
       "status": "completed",
