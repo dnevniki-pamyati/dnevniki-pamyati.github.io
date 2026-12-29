@@ -19,17 +19,13 @@
     "part_message_ids": [
       200,
       201,
-      202
+      202,
+      203
     ],
     "total_parts": 4,
     "has_photo": true,
     "photo_message_id": 199,
-    "last_confirmed_at": "2026-12-29T16:11:09.970239+00:00",
-    "in_flight": {
-      "kind": "part",
-      "index": 3,
-      "started_at": "2026-12-29T16:14:09.970395+00:00"
-    }
+    "last_confirmed_at": "2026-12-29T16:14:12.571493+00:00"
   },
   "last_message_id": 198,
   "published_stories": [
