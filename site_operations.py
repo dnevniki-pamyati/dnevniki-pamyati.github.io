@@ -14,7 +14,7 @@ ROOT = Path(".ops/ops-status.json")
 BASE = "https://dnevniki-pamyati.github.io"
 REQUEST_URL = publisher.PUBLISHING_CONFIG_URL.replace("/siteConfig/publishing", "/siteConfig/operations")
 UTC = dt.timezone.utc
-WORKFLOWS = {"rebuild":"pages.yml","telegram":"telegram.yml","backup":"backup.yml"}
+WORKFLOWS = {"rebuild":"pages.yml","telegram":"telegram.yml","backup":"backup.yml","send_story":"telegram.yml"}
 # Stable markup, independent of editable headings and marketing copy.
 CHECKS = [
     ("/", ['href="/read/"']),
@@ -41,9 +41,14 @@ def request():
         ident = data["requestId"]["stringValue"]
         action = data["action"]["stringValue"]
         at = parse_time(data["updatedAt"]["timestampValue"])
-        if (re.fullmatch(r"[a-f0-9-]{36}", ident) and action in {"check","rebuild","telegram","backup"}
+        if (re.fullmatch(r"[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}", ident) and action in {"check","rebuild","telegram","backup","send_story"}
                 and 0 <= (now()-at).total_seconds() <= 3600):
-            return {"id":ident,"action":action}
+            command = {"id":ident,"action":action,"requestedAt":at.isoformat()}
+            if action == "send_story":
+                file = data["storyFile"]["stringValue"]
+                if not re.fullmatch(publisher.STORY_FILE_RE,file): return None
+                command["storyFile"] = file
+            return command
     except (OSError, ValueError, KeyError, TypeError):
         pass
     return None
@@ -65,11 +70,15 @@ def inventory(state):
         except (OSError,ValueError,KeyError,TypeError):
             row["status"]="invalid"
         if path.stem in used: row["status"]="recorded"
-        if path.name == pending.get("key"):
-            row.update(status="pending",confirmed=len(pending.get("part_message_ids",[])))
-        if path.name in deferred:
-            d=deferred[path.name] or {}
-            row.update(status="deferred",confirmed=len((d.get("pending") or {}).get("part_message_ids",[])))
+        receipt = state.get("story_receipts",{}).get(path.name)
+        if receipt:
+            row.update(status="published",confirmed=len(receipt.get("part_message_ids",[])),photo_confirmed=bool(receipt.get("photo_message_id")),finished_at=receipt.get("finished_at"))
+        if path.stem == Path(pending.get("key","")).stem:
+            row.update(status="pending",confirmed=len(pending.get("part_message_ids",[])),photo_confirmed=bool(pending.get("photo_message_id")),reserved_at=pending.get("reserved_at"),last_confirmed_at=pending.get("last_confirmed_at"),in_flight=pending.get("in_flight"))
+        d=next((value for name,value in deferred.items() if Path(name).stem==path.stem),None)
+        if d is not None:
+            pending_d=d.get("pending") or {}
+            row.update(status="deferred",confirmed=len(pending_d.get("part_message_ids",[])),photo_confirmed=bool(pending_d.get("photo_message_id")),reason=d.get("reason"))
         entries.append(row)
     return list(reversed(entries))
 
@@ -106,23 +115,47 @@ def api(path, data=None):
     with urllib.request.urlopen(req,timeout=15) as resp:
         return json.load(resp) if resp.status != 204 else None
 
-def dispatch(workflow):
+def dispatch(workflow, inputs=None):
     # Avoid stacking work while an earlier instance is queued or running.
     for status in ("in_progress","queued","waiting","pending","requested"):
         runs=api("/actions/workflows/"+workflow+"/runs?branch=main&status="+status+"&per_page=2")
         if runs.get("total_count",0):
+            if inputs: return {"result":"waiting_for_queue","workflow":workflow}
             result = {"result":"already_running","workflow":workflow,"reused":True}
             if runs["total_count"] == 1 and runs.get("workflow_runs"):
                 result["run_id"] = runs["workflow_runs"][0]["id"]
             return result
     at = now().isoformat()
-    api("/actions/workflows/"+workflow+"/dispatches",{"ref":"main"})
+    api("/actions/workflows/"+workflow+"/dispatches",{"ref":"main",**({"inputs":inputs} if inputs else {})})
     return {"result":"dispatched","workflow":workflow,"dispatchedAt":at}
 
-def reconcile_command(data):
+def reconcile_manual(data,state,command):
+    old=command.get("result")
+    record=state.get("manual_requests",{}).get(command["id"])
+    if record and record.get("key")==command.get("storyFile"):
+        command["result"]=record.get("status","not_confirmed")
+        command["reason"]=record.get("reason")
+    elif old in {"reserved","dispatched","running","not_confirmed","error_or_unknown"}:
+        try:
+            runs=api("/actions/workflows/telegram.yml/runs?branch=main&event=workflow_dispatch&per_page=50")
+            title="Ручной рассказ "+command["storyFile"]+" ("+command["id"]+")"
+            matches=[r for r in runs.get("workflow_runs",[]) if r.get("display_title")==title]
+            if len(matches)==1:
+                r=matches[0]
+                command.update(run_id=r["id"],workflow="telegram.yml",run_status=r.get("status"),conclusion=r.get("conclusion"))
+                command["result"]="not_confirmed" if r.get("status")=="completed" else "running"
+            elif (now()-parse_time(command.get("at"))).total_seconds()>1200:
+                command["result"]="not_confirmed"
+        except (OSError,ValueError,KeyError,TypeError): pass
+    if command.get("result") != old: event(data,"send_story",command["result"])
+
+def reconcile_command(data,state):
     """Observe a previously accepted command, never dispatch or retry it here."""
     command = data.get("lastCommand") or {}
     old = command.get("result")
+    if command.get("action")=="send_story":
+        reconcile_manual(data,state,command)
+        return
     if old not in {"dispatched","already_running","running","reserved"}:
         return
     workflow = command.get("workflow") or WORKFLOWS.get(command.get("action"))
@@ -180,7 +213,7 @@ def run():
     state=json.loads(Path("telegram-state.json").read_text())
     data.update(checks=health(),queue=inventory(state))
     data["checkedAt"] = now().isoformat()
-    reconcile_command(data)
+    reconcile_command(data,state)
     data["workflows"]={}
     for name in ("pages","telegram","backup"):
         try:
@@ -192,7 +225,17 @@ def run():
             pass
     command=request()
     action=None
-    if command and command["id"] != (data.get("lastCommand") or {}).get("id"):
+    previous=data.get("lastCommand") or {}
+    busy=previous.get("result") in {"reserved","dispatched","running","sending","already_running","waiting_for_queue"} and (now()-parse_time(previous.get("at"))).total_seconds()<3600
+    if previous.get("result")=="waiting_for_queue":
+        if (now()-parse_time(previous.get("requestedAt") or previous.get("at"))).total_seconds()>=3600:
+            previous["result"]="expired"
+            event(data,"send_story","expired")
+        else:
+            command=previous.copy()
+            action="send_story"
+            previous["result"]="reserved"
+    elif command and command["id"] != previous.get("id") and not busy:
         action=command["action"]
         data["lastCommand"]={**command,"at":now().isoformat(),"result":"reserved"}
     elif any(not x["ok"] for x in data["checks"]) and (now()-parse_time(data.get("lastRepairAt"))).total_seconds() >= 1800:
@@ -203,14 +246,23 @@ def run():
         # Persist reservation before any external action. Never blindly retry ambiguous dispatch.
         save(data)
         try:
-            outcome = {"result":"checked"} if action=="check" else dispatch(WORKFLOWS[action])
+            if action=="send_story":
+                target=next((r for r in data["queue"] if r["file"]==command.get("storyFile")),None)
+                if not target or target["status"]!="ready":
+                    outcome={"result":"rejected","reason":"Материал уже учтён, занят или отсутствует."}
+                elif state.get("pending"):
+                    outcome={"result":"waiting_for_queue","workflow":"telegram.yml"}
+                else:
+                    outcome=dispatch("telegram.yml",{"story_file":command["storyFile"],"request_id":command["id"]})
+            else:
+                outcome = {"result":"checked"} if action=="check" else dispatch(WORKFLOWS[action])
         except (OSError,ValueError,KeyError,TypeError):
             outcome = {"result":"error_or_unknown"}
         if command and (data.get("lastCommand") or {}).get("id")==command["id"] and data["lastCommand"]["result"]=="reserved":
             data["lastCommand"].update(outcome)
         event(data,action,outcome["result"])
     # A dispatch is not a successful execution. Reconcile only from Actions.
-    reconcile_command(data)
+    reconcile_command(data,state)
     save(data)
     if any(not x["ok"] for x in data["checks"]):
         print("::warning::One or more public pages failed health checks. See ops-status.json.")

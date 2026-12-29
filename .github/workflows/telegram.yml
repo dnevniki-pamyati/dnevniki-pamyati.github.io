@@ -1,4 +1,5 @@
 name: Telegram — Дневники памяти
+run-name: ${{ inputs.story_file && format('Ручной рассказ {0} ({1})', inputs.story_file, inputs.request_id || github.run_id) || 'Проверка расписания Telegram' }}
 on:
   push:
     branches: [main]
@@ -11,6 +12,15 @@ on:
     - cron: '7 * * * *'
     - cron: '*/5 * * * *'
   workflow_dispatch:
+    inputs:
+      story_file:
+        description: 'Файл рассказа (пусто — обычная проверка расписания)'
+        required: false
+        type: string
+      request_id:
+        description: 'Идентификатор команды кабинета (оставьте пустым при запуске вручную)'
+        required: false
+        type: string
 permissions:
   contents: write
 concurrency:
@@ -49,4 +59,6 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           PUBLISH_TRIGGER_SCHEDULE: ${{ github.event.schedule }}
+          MANUAL_STORY_FILE: ${{ inputs.story_file }}
+          MANUAL_REQUEST_ID: ${{ inputs.request_id }}
         run: python3 telegram_post.py

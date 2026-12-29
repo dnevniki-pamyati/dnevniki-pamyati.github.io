@@ -8,7 +8,7 @@
 <section id="operations" class="panel section"><div class="row"><div><h2>Состояние проекта</h2><p class="muted" id="opsUpdated">Проверка данных…</p></div><button id="opsRefresh">Обновить данные</button></div>
 <div class="cards"><div class="metric"><span>Сайт</span><strong id="opsSite">—</strong></div><div class="metric"><span>Готово к отправке</span><strong id="opsReady">—</strong></div><div class="metric"><span>Требуют внимания</span><strong id="opsAttention">—</strong></div></div>
 <p id="opsLiveUpdated" class="muted" role="status">Проверяем доступность страниц…</p><div id="opsChecks"></div><h3>Управление</h3><div class="actions"><button class="primary" data-ops="check">Проверить</button><button data-ops="rebuild">Восстановить сайт</button><button data-ops="telegram">Запустить проверку публикаций</button></div><p id="opsCommandStatus" class="status" role="status">Проверка сайта выполняется сразу. Остальные команды ждут контроллер GitHub. Проверка Telegram соблюдает расписание, паузу и защиту от повторной отправки.</p><p class="muted">При недоступности сайта контроллер повторно проверяет страницы и запускает сборку не чаще одного раза в 30 минут. История отправок не сбрасывается. Если запуск задерживается, <a href="https://github.com/dnevniki-pamyati/dnevniki-pamyati.github.io/actions/workflows/site-operations.yml" target="_blank" rel="noopener">откройте журнал контроллера</a> и при необходимости запустите его в GitHub.</p><div id="opsWorkflow"></div></section>
-<section id="queuePanel" class="panel section"><div class="row"><h2>Материалы к публикации</h2><select id="opsFilter" aria-label="Статус материала"><option value="ready">Готовые</option><option value="all">Все</option><option value="pending">В работе</option><option value="deferred">Требуют проверки</option><option value="recorded">Учтённые</option><option value="invalid">Некорректные</option></select></div><div id="opsQueue"></div><p class="muted">«Учтён» означает наличие файла в журнале бота, а не независимое подтверждение отправки в Telegram. Тексты готовятся существующим расписанием ChatGPT.</p></section>
+<section id="queuePanel" class="panel section"><div class="row"><h2>Материалы к публикации</h2><select id="opsFilter" aria-label="Статус материала"><option value="ready">Готовые</option><option value="all">Все</option><option value="pending">В работе</option><option value="deferred">Требуют проверки</option><option value="published">Отправленные (подтверждены)</option><option value="recorded">Учтённые ранее</option><option value="invalid">Некорректные</option></select></div><p id="queueLiveStatus" role="status" class="muted">Загружаем состояние Telegram…</p><div id="queueActive" class="publication-active" hidden></div><div id="queueCommand" class="status" role="status"></div><div class="actions"><button id="queueRefresh">Обновить статусы</button><a href="https://github.com/dnevniki-pamyati/dnevniki-pamyati.github.io/actions/workflows/telegram.yml" target="_blank" rel="noopener">Ручной запуск в GitHub</a></div><div id="opsQueue"></div><p class="muted">Время отправки — прогноз по сохранённому расписанию; GitHub может запускаться с задержкой. Ручная отправка выбранного текста не меняет настройки, но учитывается как последний рассказ. «Учтён ранее» — запись в журнале без сохранённых идентификаторов всех частей.</p><style>.publication-row{border-bottom:1px solid var(--line);padding:14px 0;display:grid;gap:8px}.publication-title{font-weight:600}.publication-active{padding:14px;border:1px solid var(--line);border-radius:10px;background:#171512;margin:12px 0}.publication-progress{width:100%;height:8px;accent-color:var(--accent,#e4b96c)}.publication-meta{font-size:13px;overflow-wrap:anywhere}.publication-row .actions{align-items:center;flex-wrap:wrap}.publication-row code{font-size:12px;overflow-wrap:anywhere}</style></section>
 <section id="backupPanel" class="panel section"><h2>Резервные копии</h2><p>Ежедневный архив репозитория хранится 30 дней. Содержит исходники, рассказы и состояние на момент создания. Не включает секреты GitHub или базу Firebase.</p><div class="actions"><button data-ops="backup">Создать копию</button><a href="https://github.com/dnevniki-pamyati/dnevniki-pamyati.github.io/actions/workflows/backup.yml" target="_blank" rel="noopener">Архивы и скачивание</a></div><p id="opsBackupStatus" class="status"></p></section>
 <section id="eventsPanel" class="panel section"><h2>Журнал событий</h2><div id="opsEvents"></div><p class="muted">Неудачные проверки отмечаются в GitHub Actions. Доставка email-уведомлений зависит от настроек GitHub.</p></section><section class="section" aria-labelledby="statsHeading"><div class="row"><h2 id="statsHeading">Статистика сайта</h2><div class="toolbar"><label for="range">Период</label><select id="range"><option value="1">Сегодня</option><option value="7" selected>7 дней</option><option value="30">30 дней</option></select><button id="refreshStats">Обновить</button></div></div>
 <div class="cards"><div class="metric"><span class="muted">Посетители (браузеры)</span><strong id="visitors">—</strong></div><div class="metric"><span class="muted">Уникальные просмотры страниц</span><strong id="views">—</strong></div><div class="metric"><span class="muted">Просмотры рассказов</span><strong id="stories">—</strong></div></div>
@@ -72,11 +72,12 @@ const pubToggles={enabled:'pubEnabled',stories:'pubStories',videos:'pubVideos',p
 function refreshPublishingMode(){const times=$('pubStoryMode').value==='times';$('pubIntervalRow').hidden=times;$('pubTimesRow').hidden=!times}
 $('pubStoryMode').onchange=refreshPublishingMode;
 function normalizePublishingTimes(raw){const parts=raw.split(',').map(x=>x.trim()).filter(Boolean);if(parts.length>24||parts.some(x=>!/^([01][0-9]|2[0-3]):(00|15|30|45)$/.test(x))||new Set(parts.map(x=>x.slice(0,2))).size!==parts.length)throw Error('invalid times');return parts.sort().join(',')}
+let savedPublishingConfig=null;
 function fillPublishing(data=publishingDefaults){$('pubStoryMode').value=data.storyMode==='times'?'times':'interval';$('pubStoryTimes').value=(data.storyTimes??publishingDefaults.storyTimes).split(',').join(', ');refreshPublishingMode();for(const [k,id] of Object.entries(pubToggles))$(id).checked=data[k]!==false;$('pubStoryHours').value=[1,2,3,4,6,8,12,24].includes(Number(data.storyHours))?String(data.storyHours):'1';$('pubPromoHours').value=[2,4,6,8,12,24,48].includes(Number(data.promoHours))?String(data.promoHours):'4';$('publishingMode').textContent=data.enabled===false?'Пауза (сохранено)':'Разрешено (настройки)'}
 function publishingDisabled(disabled){for(const id of [...Object.values(pubToggles),'pubStoryMode','pubStoryTimes','pubStoryHours','pubPromoHours','savePublishing'])$(id).disabled=disabled}
-async function loadPublishing(){if(!access)return;const token=epoch;publishingDisabled(true);$('publishingStatus').textContent='Читаем настройки…';try{const r=await getDocFromServer(doc(db,'siteConfig','publishing'));if(!access||token!==epoch)return;fillPublishing(r.data()||publishingDefaults);$('publishingStatus').textContent=r.exists()?'Настройки сохранены. Бот применяет их при следующем успешном чтении.':'Действуют исходные интервалы. Сохраните параметры, чтобы подключить управление.';publishingDisabled(false)}catch(e){if(token===epoch){$('publishingMode').textContent='Не подключено';$('publishingStatus').textContent=e.code==='permission-denied'?'Добавьте правила Firestore для настроек публикаций.':'Не удалось загрузить настройки. Нажмите «Обновить».'}}}
+async function loadPublishing(){if(!access)return;const token=epoch;publishingDisabled(true);$('publishingStatus').textContent='Читаем настройки…';try{const r=await getDocFromServer(doc(db,'siteConfig','publishing'));if(!access||token!==epoch)return;savedPublishingConfig=r.data()||publishingDefaults;fillPublishing(savedPublishingConfig);renderQueue();$('publishingStatus').textContent=r.exists()?'Настройки сохранены. Бот применяет их при следующем успешном чтении.':'Действуют исходные интервалы. Сохраните параметры, чтобы подключить управление.';publishingDisabled(false)}catch(e){if(token===epoch){$('publishingMode').textContent='Не подключено';$('publishingStatus').textContent=e.code==='permission-denied'?'Добавьте правила Firestore для настроек публикаций.':'Не удалось загрузить настройки. Нажмите «Обновить».'}}}
 $('reloadPublishing').onclick=loadPublishing;
-$('publishingForm').onsubmit=async e=>{e.preventDefault();if(!access)return;const token=epoch,mode=$('pubStoryMode').value;let times;try{times=normalizePublishingTimes($('pubStoryTimes').value);if(mode==='times'&&!times)throw Error('empty')}catch{$('publishingStatus').textContent='Укажите время в формате 08:00, 12:30; минуты 00/15/30/45 и не более одного времени в час.';return}const data={storyHours:Number($('pubStoryHours').value),promoHours:Number($('pubPromoHours').value),storyMode:mode,storyTimes:times,updatedAt:serverTimestamp()};for(const [k,id] of Object.entries(pubToggles))data[k]=$(id).checked;publishingDisabled(true);try{await setDoc(doc(db,'siteConfig','publishing'),data);if(access&&token===epoch){fillPublishing(data);$('publishingStatus').textContent='Настройки сохранены. Применение ожидается при следующем успешном чтении ботом.'}}catch(e){if(token===epoch)$('publishingStatus').textContent=e.code==='permission-denied'?'Недостаточно прав. Проверьте правила Firebase.':'Не удалось сохранить настройки.'}finally{if(token===epoch)publishingDisabled(false)}};
+$('publishingForm').onsubmit=async e=>{e.preventDefault();if(!access)return;const token=epoch,mode=$('pubStoryMode').value;let times;try{times=normalizePublishingTimes($('pubStoryTimes').value);if(mode==='times'&&!times)throw Error('empty')}catch{$('publishingStatus').textContent='Укажите время в формате 08:00, 12:30; минуты 00/15/30/45 и не более одного времени в час.';return}const data={storyHours:Number($('pubStoryHours').value),promoHours:Number($('pubPromoHours').value),storyMode:mode,storyTimes:times,updatedAt:serverTimestamp()};for(const [k,id] of Object.entries(pubToggles))data[k]=$(id).checked;publishingDisabled(true);try{await setDoc(doc(db,'siteConfig','publishing'),data);if(access&&token===epoch){savedPublishingConfig=data;fillPublishing(data);renderQueue();$('publishingStatus').textContent='Настройки сохранены. Применение ожидается при следующем успешном чтении ботом.'}}catch(e){if(token===epoch)$('publishingStatus').textContent=e.code==='permission-denied'?'Недостаточно прав. Проверьте правила Firebase.':'Не удалось сохранить настройки.'}finally{if(token===epoch)publishingDisabled(false)}};
 async function readBanner(){const token=epoch;try{const r=await getDocFromServer(doc(db,'siteConfig','banner'));if(access&&token===epoch)$('bannerText').value=r.exists()?String(r.data().message||''):''}catch{if(token===epoch)$('bannerStatus').textContent='Настройки пока недоступны.'}}
 $('saveBanner').onclick=async()=>{if(!access)return;const token=epoch,b=$('saveBanner');b.disabled=true;try{await setDoc(doc(db,'siteConfig','banner'),{message:$('bannerText').value.trim(),updatedAt:serverTimestamp()});if(access&&token===epoch)$('bannerStatus').textContent='Объявление сохранено.'}catch{if(token===epoch)$('bannerStatus').textContent='Не удалось сохранить. Проверьте права.'}finally{b.disabled=false}};
 async function readArchive(){if(!access)return;const token=epoch;try{const r=await fetchText('/read/');if(!r.ok)throw Error();const d=new DOMParser().parseFromString(r.body,'text/html');const map=new Map();for(const a of d.querySelectorAll('article.card h2 a,.hero-info h2 a')){const key=(a.getAttribute('href')||'').replace(/\.html$/,'');if(pathFor(key)&&!['home','archive','privacy'].includes(key))map.set(key,a.textContent.trim())}if(!access||token!==epoch)return;storyNames=map;storyItems=[...map];renderStories();populateStoryEditor()}catch{$('storyList').textContent='Не удалось загрузить каталог.'}}
@@ -92,11 +93,13 @@ $('signin').onclick=async()=>{const b=$('signin');b.disabled=true;$('loginStatus
 $('logout').onclick=()=>signOut(auth);
 const OPS_RAW='https://raw.githubusercontent.com/dnevniki-pamyati/dnevniki-pamyati.github.io/ops-status/ops-status.json';
 const ACTIONS_BASE='https://github.com/dnevniki-pamyati/dnevniki-pamyati.github.io/actions/';
+const STATE_RAW='https://raw.githubusercontent.com/dnevniki-pamyati/dnevniki-pamyati.github.io/main/telegram-state.json';
+let telegramState=null,stateReadAt=0,stateBusy=false,stateTimer=null,countdownTimer=null,commandBlocked=false,queueNotice='';
 let opsData=null,opsBusy=false,opsTimer=null,opsPending=null,opsPendingAt=0,opsLive=null,liveBusy=false,ownerRequest=null,ownerBusy=false,opsWriting=false;
-const opsNames={check:'Проверка',rebuild:'Восстановление сайта',telegram:'Проверка Telegram',backup:'Резервная копия'};
-const opsResults={reserved:'Запрос принят контроллером',checked:'Проверка выполнена',dispatched:'Задание запущено, ждём результат',already_running:'Задание уже выполняется',running:'Выполняется',success:'Задание успешно завершено',failed:'Задание завершилось с ошибкой или отменено',not_confirmed:'Результат не удалось подтвердить; повтор автоматически не запускается',error_or_unknown:'Ошибка или неизвестный результат'};
+const opsNames={check:'Проверка',rebuild:'Восстановление сайта',telegram:'Проверка Telegram',backup:'Резервная копия',send_story:'Ручная публикация'};
+const opsResults={reserved:'Запрос принят контроллером',checked:'Проверка выполнена',dispatched:'Задание запущено, ждём результат',already_running:'Задание уже выполняется',running:'Выполняется',success:'Задание успешно завершено',failed:'Задание завершилось с ошибкой или отменено',not_confirmed:'Результат не удалось подтвердить; повтор автоматически не запускается',error_or_unknown:'Ошибка или неизвестный результат',waiting_for_queue:'Ожидает освобождения очереди',sending:'Отправляется',published:'Все части подтверждены Telegram',deferred:'Отправка изолирована, нужен контроль',rejected:'Отправка отклонена',already_recorded:'Уже учтено, повтор исключён',expired:'Срок команды истёк'};
 const runNames={success:'Успешно',failure:'Ошибка',cancelled:'Отменено',in_progress:'Выполняется',queued:'В очереди',completed:'Завершено',waiting:'Ожидает',skipped:'Пропущено',timed_out:'Истекло время'};
-const queueNames={ready:'Готов к отправке',recorded:'Учтён в журнале',pending:'Отправляется',deferred:'Нужна проверка',invalid:'Ошибка файла'};
+const queueNames={ready:'Готов к отправке',recorded:'Учтён ранее',published:'Отправлен и подтверждён',pending:'Отправляется',deferred:'Нужна проверка',invalid:'Ошибка файла'};
 const opsDate=s=>{const d=new Date(s);return isNaN(d)?'—':d.toLocaleString('ru-RU',{timeZone:'Asia/Almaty',dateStyle:'short',timeStyle:'short'})};
 const isFresh=(at,minutes)=>{const age=Date.now()-Date.parse(at);return Number.isFinite(age)&&age>=-60000&&age<minutes*60000};
 async function fetchText(url,timeout=15000){
@@ -105,7 +108,117 @@ async function fetchText(url,timeout=15000){
   finally{clearTimeout(timer)}
 }
 function opsRow(root,label,detail,href){const r=el('div',undefined,'rank-row');const a=el(href?'a':'span',label);if(href){a.href=href;a.target='_blank';a.rel='noopener'}r.append(a,el('span',detail,'muted'));root.append(r)}
-function renderQueue(){const root=$('opsQueue');root.replaceChildren();const f=$('opsFilter').value;const rows=(opsData?.queue||[]).filter(x=>f==='all'||x.status===f);for(const x of rows){const slug=x.file.replace(/\.(json|txt)$/,'');const url=/^\d{8}T\d{2}(?:-[A-Za-z0-9_-]+)?$/.test(slug)?'/read/'+slug+'.html':null;opsRow(root,x.title,(queueNames[x.status]||x.status)+' · '+x.parts+' ч.'+(x.image?' · фото':'')+(x.confirmed!==undefined?' · подтверждено '+x.confirmed:''),url)}if(!rows.length)root.append(el('p',opsData?'Нет материалов в этой категории.':'Очередь ещё не загружена.','muted'))}
+const filePattern=/^\d{8}T\d{2}(?:-[A-Za-z0-9_-]{1,40})?\.(json|txt)$/;
+const stemOf=x=>String(x||'').replace(/\.(json|txt)$/,'');
+const liveFresh=()=>!!telegramState&&Date.now()-stateReadAt<60000;
+function queueRows(){
+  const rows=(opsData?.queue||[]).map(x=>({...x}));
+  if(!telegramState)return rows;
+  const p=telegramState.pending,used=new Set((telegramState.published_stories||[]).map(stemOf));
+  const deferred=new Map(Object.entries(telegramState.deferred_stories||{}).map(([k,v])=>[stemOf(k),v]));
+  const receipts=new Map(Object.entries(telegramState.story_receipts||{}).map(([k,v])=>[stemOf(k),v]));
+  if(p&&filePattern.test(p.key)&&!rows.some(x=>stemOf(x.file)===stemOf(p.key)))rows.unshift({file:p.key,title:p.key,parts:p.total_parts||0,image:p.has_photo});
+  for(const r of rows){
+    const k=stemOf(r.file),d=deferred.get(k),rec=receipts.get(k);
+    if(used.has(k)&&!['published','deferred'].includes(r.status))r.status='recorded';
+    if(rec){r.status='published';r.confirmed=(rec.part_message_ids||[]).length;r.photo_confirmed=!!rec.photo_message_id;r.finished_at=rec.finished_at}
+    if(d){r.status='deferred';r.confirmed=(d.pending?.part_message_ids||[]).length;r.photo_confirmed=!!d.pending?.photo_message_id;r.reason=d.reason}
+    if(p&&stemOf(p.key)===k){r.status='pending';r.parts=p.total_parts||r.parts;r.image=p.has_photo??r.image;r.confirmed=(p.part_message_ids||[]).length;r.photo_confirmed=!!p.photo_message_id;r.last_confirmed_at=p.last_confirmed_at;r.reserved_at=p.reserved_at;r.in_flight=p.in_flight}
+  }
+  return rows;
+}
+function estimatedSlots(rows){
+  const map=new Map(),cfg=savedPublishingConfig;
+  if(!cfg||cfg.enabled===false||cfg.stories===false||!liveFresh())return map;
+  const ready=rows.filter(r=>r.status==='ready').sort((a,b)=>a.file.localeCompare(b.file)),now=Date.now(),H=3600000;
+  const last=Date.parse((telegramState.last_story_slot||'')+':00:00Z')||0;
+  if(cfg.storyMode!=='times'){
+    const span=(Number(cfg.storyHours)||1)*H;
+    let t=Math.max(now,last+span);
+    for(const r of ready){map.set(r.file,t);t=Math.floor(t/H)*H+span}
+  }else{
+    const offset=5*H,day=24*H,today=Math.floor((now+offset)/day)*day-offset;
+    const times=String(cfg.storyTimes||'').split(',').map(x=>x.trim()).filter(x=>/^\d{2}:\d{2}$/.test(x)).sort();
+    const consumed=Date.parse((telegramState.last_scheduled_story_slot||'')+':00Z')||0;
+    let cursor=0;
+    for(let d=-1;d<370&&cursor<ready.length;d++)for(const time of times){
+      const [h,m]=time.split(':').map(Number),t=today+d*day+(h*60+m)*60000;
+      if(t<=consumed||Math.floor(t/H)*H<=last||t<=now-H)continue;
+      map.set(ready[cursor++].file,Math.max(t,now));if(cursor===ready.length)break
+    }
+  }
+  return map;
+}
+function countdown(target,label){
+  const s=el('span','','muted');s.dataset.countdown=String(target);s.dataset.countdownLabel=label;return s
+}
+function tickCountdowns(){
+  if(!liveFresh())document.querySelectorAll('[data-manual-story]').forEach(b=>b.disabled=true);
+  for(const node of document.querySelectorAll('[data-countdown]')){
+    const seconds=Math.max(0,Math.ceil((Number(node.dataset.countdown)-Date.now())/1000));
+    const d=Math.floor(seconds/86400),h=Math.floor(seconds%86400/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
+    node.textContent=node.dataset.countdownLabel+(seconds?(d?d+' д. ':'')+(h?h+' ч. ':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'):' ожидает запуска');
+  }
+}
+function progressNodes(root,r){
+  const total=Number(r.parts)||0,confirmed=r.status==='ready'?0:Number(r.confirmed)||0;
+  if(['ready','pending','published','deferred'].includes(r.status)){
+    const line=el('div',total?'Части: '+confirmed+' / '+total+' · осталось '+Math.max(0,total-confirmed):'Подтверждено частей: '+confirmed+' · всего пока неизвестно','publication-meta');
+    if(r.image)line.append(' · обложка: '+(r.photo_confirmed?'подтверждена':'не подтверждена'));
+    root.append(line);
+    if(total){const bar=el('progress',undefined,'publication-progress');bar.max=total;bar.value=Math.min(total,confirmed);bar.setAttribute('aria-label','Подтверждённые части');root.append(bar)}
+  }
+  if(r.status==='pending'){
+    const totalMessages=total+(r.image?1:0),sent=confirmed+(r.photo_confirmed?1:0);
+    if(r.in_flight)root.append(el('div','Идёт запрос к Telegram: ждём подтверждение.','publication-meta'));
+    else if(sent>=2&&sent<totalMessages&&Date.parse(r.last_confirmed_at))root.append(countdown(Date.parse(r.last_confirmed_at)+180000,'До следующей части: '));
+    else root.append(el('div','Следующий шаг ожидает выполнения.','publication-meta'));
+    if(total&&sent<totalMessages&&!r.in_flight&&Date.parse(r.last_confirmed_at)&&sent>=2)root.append(countdown(Date.parse(r.last_confirmed_at)+Math.max(0,totalMessages-sent)*180000,'Ориентир до завершения: '));
+  }
+  if(r.status==='published'&&r.finished_at)root.append(el('div','Завершено: '+opsDate(r.finished_at),'publication-meta'));
+  if(r.status==='deferred')root.append(el('div','Повтор заблокирован. '+(r.reason||'Нужно проверить подтверждения.'),'publication-meta'));
+}
+function renderQueue(){
+  const root=$('opsQueue'),active=$('queueActive');root.replaceChildren();active.replaceChildren();
+  const rows=queueRows(),estimate=estimatedSlots(rows),f=$('opsFilter').value;
+  $('opsReady').textContent=rows.filter(x=>x.status==='ready').length;
+  $('opsAttention').textContent=rows.filter(x=>['deferred','invalid'].includes(x.status)).length;
+  $('queueLiveStatus').textContent=liveFresh()?'Состояние Telegram обновлено: '+opsDate(new Date(stateReadAt).toISOString()):'Свежего состояния Telegram нет. Ручная отправка заблокирована до обновления.';
+  const p=rows.find(x=>x.status==='pending');active.hidden=!p&&!telegramState?.pending;
+  if(p){active.append(el('div','Сейчас отправляется: '+p.title,'publication-title'));progressNodes(active,p)}
+  else if(telegramState?.pending){active.append(el('div','Бот занят другой публикацией.','publication-title'))}
+  const cmd=opsData?.lastCommand,req=ownerRequest;
+  const key=req?.action==='send_story'&&req.requestId!==cmd?.id?req.storyFile:cmd?.action==='send_story'?cmd.storyFile:null;
+  let cmdStatus=key?(req?.requestId!==cmd?.id&&req?.storyFile===key?'Ожидает контроллер':opsResults[cmd?.result]||cmd?.result||'Ожидает контроллер'):'';
+  if(key&&cmd?.id&&telegramState?.manual_requests?.[cmd.id]?.key===key)cmdStatus=opsResults[telegramState.manual_requests[cmd.id].status]||cmdStatus;
+  $('queueCommand').textContent=queueNotice||(key?key+' · '+cmdStatus+(cmd?.reason?' · '+cmd.reason:''):'');
+  const filtered=rows.filter(x=>f==='all'||x.status===f).sort((a,b)=>f==='ready'?a.file.localeCompare(b.file):b.file.localeCompare(a.file));
+  for(const r of filtered){
+    const row=el('div',undefined,'publication-row'),slug=stemOf(r.file),valid=filePattern.test(r.file);
+    const title=el(valid?'a':'span',r.title,'publication-title');
+    if(valid){title.href='/read/'+slug+'.html';title.target='_blank';title.rel='noopener'}
+    row.append(title,el('div',(queueNames[r.status]||r.status)+' · '+r.file,'publication-meta'));progressNodes(row,r);
+    if(r.status==='ready'){
+      const t=estimate.get(r.file);
+      if(t!==undefined){row.append(el('div',t<=Date.now()+1000?'Ближайший допустимый запуск':'Ориентир: '+opsDate(new Date(t).toISOString()),'publication-meta'),countdown(t,'До автоотправки: '))}
+      else row.append(el('div',savedPublishingConfig&&(savedPublishingConfig.enabled===false||savedPublishingConfig.stories===false)?'Автоотправка отключена':'Ожидаем актуальное расписание','publication-meta'));
+      const controls=el('div',undefined,'actions'),b=el('button','Отправить сейчас','primary');
+      b.type='button';b.dataset.manualStory=r.file;b.disabled=!valid||commandBlocked||!liveFresh()||!!telegramState?.pending;
+      b.onclick=()=>submitOwnerCommand('send_story',r.file);
+      const copy=el('button','Копировать имя файла');copy.type='button';copy.onclick=async()=>{try{await navigator.clipboard.writeText(r.file);copy.textContent='Скопировано'}catch{prompt('Имя файла для поля story_file',r.file)}};
+      controls.append(b,copy);row.append(controls)
+    }
+    root.append(row)
+  }
+  if(!filtered.length)root.append(el('p',opsData?'Нет материалов в этой категории.':'Очередь ещё не загружена.','muted'));
+  tickCountdowns();
+}
+async function loadTelegramState(){
+  if(!access||stateBusy)return;stateBusy=true;const token=epoch;
+  try{const r=await fetchText(STATE_RAW+'?t='+Date.now());if(!r.ok)throw Error();const s=JSON.parse(r.body);if(!Array.isArray(s.published_stories))throw Error('state');if(access&&token===epoch){telegramState=s;stateReadAt=Date.now();renderQueue()}}
+  catch{if(access&&token===epoch){stateReadAt=0;renderQueue()}}
+  finally{stateBusy=false}
+}
 function renderHealth(){
   const source=isFresh(opsLive?.checkedAt,20)?opsLive:(opsData||opsLive),checks=source?.checks||[],fresh=isFresh(source?.checkedAt,20);
   $('opsSite').textContent=!checks.length?'Проверяется':!fresh?'Нет свежих данных':checks.every(x=>x.ok)?'Работает':'Требует проверки';
@@ -137,14 +250,14 @@ function renderCommand(){
   else if(current){commandText('Время ожидания команды «'+(opsNames[current.action]||current.action)+'» истекло. Проверьте журнал перед повторным запуском.')}
   else if(last){
     const label=opsNames[last.action]||last.action;
-    commandText('Последняя команда: '+label+' · '+(opsResults[last.result]||last.result)+(last.reused?' (использовано уже запущенное задание)':'')+(last.action==='telegram'&&last.result==='success'?' (проверка расписания завершена, это не подтверждение публикации)':''),last.run_id);
+    commandText('Последняя команда: '+label+(last.storyFile?' · '+last.storyFile:'')+' · '+(opsResults[last.result]||last.result)+(last.reused?' (использовано уже запущенное задание)':'')+(last.action==='telegram'&&last.result==='success'?' (проверка расписания завершена, это не подтверждение публикации)':''),last.run_id);
   }else{commandText('Проверка сайта выполняется сразу. Остальные команды ждут контроллер GitHub.')}
-  const processing=last&&['reserved','dispatched','running','already_running'].includes(last.result)&&isFresh(last.at,60);
-  document.querySelectorAll('[data-ops]:not([data-ops="check"])').forEach(b=>{b.disabled=!!(opsWriting||waiting||localWaiting||processing)});
+  const processing=last&&['reserved','dispatched','running','already_running','sending','waiting_for_queue'].includes(last.result)&&isFresh(last.at,60);
+  commandBlocked=!!(opsWriting||waiting||localWaiting||processing);document.querySelectorAll('[data-ops]:not([data-ops="check"])').forEach(b=>{b.disabled=commandBlocked});document.querySelectorAll('[data-manual-story]').forEach(b=>{b.disabled=commandBlocked||!liveFresh()||!!telegramState?.pending});
 }
 async function syncOwnerRequest(){
   if(!access||ownerBusy)return;ownerBusy=true;const token=epoch;
-  try{const r=await getDocFromServer(doc(db,'siteConfig','operations'));if(access&&token===epoch){const row=r.data();ownerRequest=r.exists()?{requestId:row.requestId,action:row.action,at:row.updatedAt?.toMillis()||0}:null;renderCommand()}}
+  try{const r=await getDocFromServer(doc(db,'siteConfig','operations'));if(access&&token===epoch){const row=r.data();ownerRequest=r.exists()?{requestId:row.requestId,action:row.action,storyFile:row.storyFile,at:row.updatedAt?.toMillis()||0}:null;renderCommand();renderQueue()}}
   catch(e){if(access&&token===epoch&&!opsData&&!opsPending)commandText(e.code==='permission-denied'?'Нет доступа к командам Firebase.':'Не удалось прочитать команду. Проверьте соединение.')}
   finally{ownerBusy=false}
 }
@@ -167,24 +280,30 @@ async function loadOps(){
   catch{if(access&&token===epoch)$('opsUpdated').textContent='Отчёт контроллера не удалось получить.'+(opsData?' Последние данные: '+opsDate(opsData.checkedAt):'')}
   finally{opsBusy=false;b.disabled=false}
 }
-$('opsRefresh').onclick=()=>{loadOps();checkLive()};
+$('opsRefresh').onclick=()=>{loadOps();checkLive();loadTelegramState()};
+$('queueRefresh').onclick=()=>{queueNotice='';loadOps();loadTelegramState()};
 document.querySelector('[data-ops="check"]').onclick=()=>{checkLive();loadOps()};
 $('opsFilter').onchange=renderQueue;
-document.querySelectorAll('[data-ops]:not([data-ops="check"])').forEach(b=>b.onclick=async()=>{
-  if(!access||opsWriting)return;const action=b.dataset.ops;if(!Object.hasOwn(opsNames,action))return;if(!confirm('Выполнить: '+opsNames[action]+'?'))return;
+document.querySelectorAll('[data-ops]:not([data-ops="check"])').forEach(b=>b.onclick=()=>submitOwnerCommand(b.dataset.ops));
+async function submitOwnerCommand(action,storyFile){
+  if(!access||opsWriting||commandBlocked)return;
+  if(!Object.hasOwn(opsNames,action))return;
+  if(action==='send_story'&&(!filePattern.test(storyFile)||!liveFresh()||telegramState?.pending||!queueRows().some(r=>r.file===storyFile&&r.status==='ready')))return;
+  if(!confirm(action==='send_story'?'Отправить выбранный рассказ сейчас, вне автоматического расписания?\n'+storyFile:'Выполнить: '+opsNames[action]+'?'))return;
+  queueNotice='';
   const token=epoch;opsWriting=true;renderCommand();
   try{
     const ref=doc(db,'siteConfig','operations'),prior=await getDocFromServer(ref);
     if(!access||token!==epoch)return;
     if(prior.exists()){
       const old=prior.data(),age=Date.now()-(old.updatedAt?.toMillis()||0);
-      ownerRequest={requestId:old.requestId,action:old.action,at:old.updatedAt?.toMillis()||0};
+      ownerRequest={requestId:old.requestId,action:old.action,storyFile:old.storyFile,at:old.updatedAt?.toMillis()||0};
       if(age<3600000&&opsData?.lastCommand?.id!==old.requestId){opsWriting=false;renderCommand();return}
     }
-    const id=crypto.randomUUID();await setDoc(ref,{requestId:id,action,updatedAt:serverTimestamp()});
-    if(access&&token===epoch){opsPending=id;opsPendingAt=Date.now();ownerRequest={requestId:id,action,at:opsPendingAt};opsWriting=false;renderCommand();loadOps()}
-  }catch(e){if(access&&token===epoch){opsWriting=false;renderCommand();commandText(e.code==='permission-denied'?'Команда не записана: недостаточно прав или слишком частый запрос.':'Не удалось подтвердить запись команды. Обновите данные перед повторным запуском.');syncOwnerRequest()}}
-  finally{opsWriting=false;if(access&&token===epoch)document.querySelectorAll('[data-ops]:not([data-ops="check"])').forEach(b=>{if(!opsPending&&!ownerRequest)b.disabled=false})}
-});
-onAuthStateChanged(auth,async user=>{const token=++epoch;access=false;clearInterval(opsTimer);opsPending=null;opsPendingAt=0;opsData=null;opsLive=null;ownerRequest=null;opsWriting=false;clear();$('login').hidden=false;$('logout').hidden=!user;$('setup').hidden=true;$('loginStatus').textContent='';if(!user||user.isAnonymous)return;$('signin').disabled=true;try{$('loginStatus').textContent='Проверяем права…';const role=await getDocFromServer(doc(db,'admins',user.uid));if(token!==epoch)return;if(!role.exists()||role.data().active!==true)throw Error('role');access=true;$('login').hidden=true;$('dashboard').hidden=false;$('account').textContent=user.displayName||'Автор';readArchive();stats();comments();readBanner();loadEditor();loadPublishing();loadOps();checkLive();opsTimer=setInterval(()=>{loadOps();if(!isFresh(opsLive?.checkedAt,5))checkLive()},60000)}catch(e){if(token!==epoch)return;$('loginStatus').textContent='Права администратора ещё не подтверждены.';$('setup').hidden=false;$('uid').textContent=user.uid}finally{$('signin').disabled=false}});
+    const id=crypto.randomUUID();await setDoc(ref,{requestId:id,action,updatedAt:serverTimestamp(),...(action==='send_story'?{storyFile}:{})});
+    if(access&&token===epoch){opsPending=id;opsPendingAt=Date.now();ownerRequest={requestId:id,action,storyFile,at:opsPendingAt};opsWriting=false;renderCommand();renderQueue();loadOps()}
+  }catch(e){if(access&&token===epoch){opsWriting=false;renderCommand();const message=e.code==='permission-denied'?(action==='send_story'?'Ручная команда не записана. Проверьте обновлённые правила Firestore или запустите рассказ через GitHub (поле story_file).':'Команда не записана: недостаточно прав или слишком частый запрос.'):'Не удалось подтвердить запись команды. Обновите данные перед повторным запуском.';commandText(message);if(action==='send_story'){queueNotice=message;renderQueue()}syncOwnerRequest()}}
+  finally{opsWriting=false;if(access&&token===epoch){renderCommand();renderQueue()}}
+}
+onAuthStateChanged(auth,async user=>{const token=++epoch;access=false;clearInterval(opsTimer);clearInterval(stateTimer);clearInterval(countdownTimer);telegramState=null;stateReadAt=0;savedPublishingConfig=null;queueNotice='';commandBlocked=false;opsPending=null;opsPendingAt=0;opsData=null;opsLive=null;ownerRequest=null;opsWriting=false;clear();$('login').hidden=false;$('logout').hidden=!user;$('setup').hidden=true;$('loginStatus').textContent='';if(!user||user.isAnonymous)return;$('signin').disabled=true;try{$('loginStatus').textContent='Проверяем права…';const role=await getDocFromServer(doc(db,'admins',user.uid));if(token!==epoch)return;if(!role.exists()||role.data().active!==true)throw Error('role');access=true;$('login').hidden=true;$('dashboard').hidden=false;$('account').textContent=user.displayName||'Автор';readArchive();stats();comments();readBanner();loadEditor();loadPublishing();loadOps();checkLive();loadTelegramState();stateTimer=setInterval(loadTelegramState,15000);countdownTimer=setInterval(tickCountdowns,1000);opsTimer=setInterval(()=>{loadOps();if(!isFresh(opsLive?.checkedAt,5))checkLive()},60000)}catch(e){if(token!==epoch)return;$('loginStatus').textContent='Права администратора ещё не подтверждены.';$('setup').hidden=false;$('uid').textContent=user.uid}finally{$('signin').disabled=false}});
 </script></body></html>

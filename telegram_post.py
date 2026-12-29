@@ -42,6 +42,8 @@ class RecoveryNeedsReview(RuntimeError): pass
 
 STORY_PART_DELAY_SECONDS = 180
 STORY_IMMEDIATE_MESSAGES = 2
+STORY_FILE_RE = r"\d{8}T\d{2}(?:-[A-Za-z0-9_-]{1,40})?\.(?:json|txt)"
+REQUEST_ID_RE = r"(?:[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}|github-[0-9]+)"
 
 def definitely_unsent(error):
     return ((isinstance(error, urllib.error.HTTPError) and error.code == 429)
@@ -301,6 +303,17 @@ def story_from_file(path):
     return title, split_story(body, title, "" if photo else intro), photo, caption
 
 def finish_publication(s, message_id):
+    pending = s.get("pending") or {}
+    key = pending.get("key", "")
+    if re.fullmatch(STORY_FILE_RE, key) and pending.get("part_message_ids"):
+        receipt = {"part_message_ids": list(pending["part_message_ids"]),
+                   "photo_message_id": pending.get("photo_message_id"),
+                   "finished_at": dt.datetime.now(dt.timezone.utc).isoformat()}
+        request_id = pending.get("manual_request_id")
+        if request_id:
+            receipt["manual_request_id"] = request_id
+            record_manual_result(s, request_id, key, "published")
+        s.setdefault("story_receipts", {})[key] = receipt
     s["pending"] = None
     s["last_message_id"] = message_id
     persist(s, "Confirm Telegram publication")
@@ -500,7 +513,7 @@ def confirm_result(result, chat_id):
         raise ApiError("Сообщение отправлено, но подтверждение получателя не совпало.")
     return result["message_id"]
 
-def reserve_and_send(s, chat_id, key, message, slot, fallback=False, story=False, photo=None, caption=None, promo=False, planned_story_slot=None):
+def reserve_and_send(s, chat_id, key, message, slot, fallback=False, story=False, photo=None, caption=None, promo=False, planned_story_slot=None, manual_request_id=None):
     # Reserve before either message, stop on ambiguous delivery to avoid duplicates.
     if story:
         s.setdefault("published_stories", []).append(key)
@@ -516,7 +529,10 @@ def reserve_and_send(s, chat_id, key, message, slot, fallback=False, story=False
     payload = "\n\n".join(message) if story else message
     s["pending"]={"key":key,"sha256":hashlib.sha256(payload.encode()).hexdigest()}
     if story:
-        s["pending"].update({"checkpoint_version": 2, "reserved_at": dt.datetime.now(dt.timezone.utc).isoformat(), "part_message_ids": []})
+        s["pending"].update({"checkpoint_version": 2, "reserved_at": dt.datetime.now(dt.timezone.utc).isoformat(), "part_message_ids": [], "total_parts": len(message), "has_photo": bool(photo)})
+        if manual_request_id:
+            s["pending"]["manual_request_id"] = manual_request_id
+            record_manual_result(s, manual_request_id, key, "sending")
     persist(s,"Reserve Telegram publication")
     if story:
         send_story_remaining(s, chat_id, message, photo, caption)
@@ -559,6 +575,8 @@ def defer_pending_story(s, reason):
     record = {"pending": pending.copy(), "reason": str(reason),
               "deferred_at": dt.datetime.now(dt.timezone.utc).isoformat()}
     s.setdefault("deferred_stories", {})[key] = record
+    if pending.get("manual_request_id"):
+        record_manual_result(s, pending["manual_request_id"], key, "deferred", str(reason))
     # Keep the reservation in published_stories so next_story never reposts it.
     s["pending"] = None
     persist(s, "Isolate uncertain Telegram story without blocking queue")
@@ -673,8 +691,78 @@ def planned_story_due(s, now, options):
         return None
     return key
 
+def record_manual_result(s, request_id, key, status, reason=None):
+    record = {"key":key,"status":status,"at":dt.datetime.now(dt.timezone.utc).isoformat()}
+    if reason:
+        record["reason"] = reason
+    records = s.setdefault("manual_requests", {})
+    records[request_id] = record
+    # Bound the dispatch audit; story reservations and publication receipts
+    # are kept permanently, so an old file cannot be sent twice.
+    if len(records) > 150:
+        keep = sorted(records, key=lambda k: records[k].get("at",""), reverse=True)[:150]
+        s["manual_requests"] = {k:records[k] for k in keep}
+
+def manual_story(s, key, request_id):
+    """An explicitly selected owner publication, serialized by the same workflow."""
+    if not re.fullmatch(STORY_FILE_RE,key) or not re.fullmatch(REQUEST_ID_RE,request_id):
+        raise ValueError("Недопустимый файл или идентификатор ручной публикации.")
+    prior = s.get("manual_requests", {}).get(request_id)
+    if prior and prior.get("status") != "sending":
+        print("Ручная команда уже обработана:", prior.get("status"))
+        return
+    if prior and prior.get("key") != key:
+        raise ValueError("Идентификатор команды уже использован для другого файла.")
+    # Recover exactly the same way as an automatic run, never start a second
+    # story while a previous request has unresolved delivery.
+    chat = check_target()
+    history = public_history()
+    if s.get("pending"):
+        try:
+            recover_pending(s, chat, history)
+        except RecoveryNeedsReview as exc:
+            defer_pending_story(s, exc)
+        history = public_history()
+    prior = s.get("manual_requests", {}).get(request_id)
+    if prior:
+        print("Ручная команда уже зарезервирована:", prior.get("status"))
+        return
+    def reject(reason, status="rejected"):
+        record_manual_result(s,request_id,key,status,reason)
+        persist(s,"Record manual Telegram request without sending")
+        print("Ручная публикация не отправлена:",reason)
+    stem = Path(key).stem
+    if any(Path(n).stem == stem for n in s.get("deferred_stories", {})):
+        reject("Рассказ изолирован: необходимо проверить неподтверждённую отправку.","deferred")
+        return
+    if any(Path(n).stem == stem for n in s.get("published_stories", [])):
+        reject("Рассказ уже учтён в журнале; повтор исключён.","already_recorded")
+        return
+    path = STORIES / key
+    try:
+        title,messages,photo,caption = story_from_file(path)
+    except (OSError,ValueError,KeyError,TypeError):
+        reject("Выбранный файл недоступен или некорректен.")
+        return
+    if title in history:
+        s.setdefault("published_stories", []).append(key)
+        reject("Рассказ уже виден в канале; повтор исключён.","already_recorded")
+        return
+    # A manual send is independent of the automatic pause and interval.
+    # Count this story as the latest story so automatic scheduling does not
+    # immediately send another in the same hour. Settings are not modified.
+    slot = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H")
+    print("Ручная публикация выбранного рассказа:",key,flush=True)
+    reserve_and_send(s,chat,key,messages,slot,story=True,photo=photo,caption=caption,manual_request_id=request_id)
+
 def main():
     s=load()
+    manual_file = os.environ.get("MANUAL_STORY_FILE", "").strip()
+    if manual_file:
+        request_id = (os.environ.get("MANUAL_REQUEST_ID","").strip()
+                      or "github-"+os.environ.get("GITHUB_RUN_ID",""))
+        manual_story(s,manual_file,request_id)
+        return
     options=load_publishing_config(s)
     extra_check = os.environ.get("PUBLISH_TRIGGER_SCHEDULE") == EXTRA_SCHEDULE
     now = dt.datetime.now(dt.timezone.utc)
