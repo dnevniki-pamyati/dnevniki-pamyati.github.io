@@ -801,14 +801,9 @@
     "id": "23887437-622c-4ff5-aabe-9b1955f63f75",
     "action": "telegram",
     "at": "2026-12-29T03:34:08.580458+00:00",
-    "result": "reserved"
+    "result": "dispatched"
   },
   "events": [
-    {
-      "at": "2026-12-24T09:32:26.155860+00:00",
-      "action": "rebuild",
-      "result": "dispatched"
-    },
     {
       "at": "2026-12-24T16:48:47.838089+00:00",
       "action": "rebuild",
@@ -1003,6 +998,11 @@
       "at": "2026-12-29T03:34:08.580472+00:00",
       "action": "telegram",
       "result": "reserved"
+    },
+    {
+      "at": "2026-12-29T03:34:12.604703+00:00",
+      "action": "telegram",
+      "result": "dispatched"
     }
   ],
   "lastRepairAt": "2026-12-28T20:59:27.262966+00:00"
