@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-29T18:03:51.781383+00:00",
+  "checkedAt": "2026-12-29T18:07:09.812599+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 146
+      "ms": 207
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 284
+      "ms": 38
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 237
+      "ms": 33
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 1537
+      "ms": 102
     }
   ],
   "queue": [
+    {
+      "file": "20261229T18.json",
+      "title": "Муж говорил, что по субботам ездит в гараж. Однажды я увидела его в кафе, где девочка назвала его дедушкой",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261229T17.json",
       "title": "На вокзале я встретила бывшего мужа. Оказалось, наша дочь позвала нас обоих",
@@ -869,16 +876,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-29T18:03:37Z",
-      "id": 52581265465
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-29T18:07:06Z",
+      "id": 52581997239
     },
     "telegram": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-29T18:03:13Z",
-      "id": 52581265572
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-29T18:07:04Z",
+      "id": 52581996918
     },
     "backup": {
       "status": "completed",
