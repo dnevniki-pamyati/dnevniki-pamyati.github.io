@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2026-12-29T08:20:43.616958+00:00",
+  "checkedAt": "2026-12-29T08:21:34.699137+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 225
+      "ms": 135
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 217
+      "ms": 175
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 140
+      "ms": 128
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 368
+      "ms": 328
     }
   ],
   "queue": [
@@ -814,9 +814,9 @@
   ],
   "workflows": {
     "pages": {
-      "status": "in_progress",
-      "conclusion": null,
-      "updated_at": "2026-12-29T08:20:39Z",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-29T08:21:11Z",
       "id": 52480614810
     },
     "telegram": {
@@ -836,19 +836,14 @@
     "id": "906c2c5a-17a8-43cb-8919-37d44b7b391f",
     "action": "rebuild",
     "at": "2026-12-29T08:20:45.789513+00:00",
-    "result": "running",
+    "result": "success",
     "workflow": "pages.yml",
     "reused": true,
     "run_id": 52480614810,
-    "run_status": "in_progress",
-    "conclusion": null
+    "run_status": "completed",
+    "conclusion": "success"
   },
   "events": [
-    {
-      "at": "2026-12-25T01:50:36.285852+00:00",
-      "action": "rebuild",
-      "result": "reserved"
-    },
     {
       "at": "2026-12-25T01:50:39.886501+00:00",
       "action": "rebuild",
@@ -1043,6 +1038,11 @@
       "at": "2026-12-29T08:20:47.596865+00:00",
       "action": "rebuild",
       "result": "running"
+    },
+    {
+      "at": "2026-12-29T08:21:34.892917+00:00",
+      "action": "rebuild",
+      "result": "success"
     }
   ],
   "lastRepairAt": "2026-12-29T08:20:45.789526+00:00"
