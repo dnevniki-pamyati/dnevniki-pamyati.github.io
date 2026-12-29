@@ -11,7 +11,10 @@
   ],
   "fallback_index": 1,
   "last_slot": "2026-12-29T10",
-  "pending": null,
+  "pending": {
+    "key": "CYZ-SdFq308",
+    "sha256": "e54ab409e80a227b903f430019b2ca3a541e9db48f2b5b881588eba979fda17d"
+  },
   "last_message_id": 196,
   "published_stories": [
     "20261222T16-seed.txt",
@@ -86,9 +89,10 @@
     "gG8s9ogU94M",
     "j90b5ZVI7Q8",
     "ffb_wjRFED4",
-    "2tY1CveoHJ0"
+    "2tY1CveoHJ0",
+    "CYZ-SdFq308"
   ],
-  "last_promo_at": "2026-12-29T05:04:33.712557+00:00",
+  "last_promo_at": "2026-12-29T10:54:02.183675+00:00",
   "publishing_config_initialized": true,
   "unconfirmed_announcements": [
     {
