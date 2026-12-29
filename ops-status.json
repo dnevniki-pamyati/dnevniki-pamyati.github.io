@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2026-12-29T23:06:36.518979+00:00",
+  "checkedAt": "2026-12-29T23:06:54.156050+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 228
+      "ms": 65
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 308
+      "ms": 46
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 272
+      "ms": 129
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 401
+      "ms": 305
     }
   ],
   "queue": [
