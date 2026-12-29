@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-29T16:05:43.486933+00:00",
+  "checkedAt": "2026-12-29T16:09:32.329983+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 132
+      "ms": 205
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 133
+      "ms": 280
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 118
+      "ms": 124
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 258
+      "ms": 374
     }
   ],
   "queue": [
+    {
+      "file": "20261229T16.json",
+      "title": "Продавщица обвинила школьника в краже, а девять лет спустя он снова подошёл к её прилавку",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261229T15.json",
       "title": "В последний день работы мастерской дочь увидела стул, который отец якобы пустил на дрова",
@@ -614,10 +621,10 @@
       "status": "pending",
       "parts": 4,
       "image": true,
-      "confirmed": 1,
+      "confirmed": 2,
       "photo_confirmed": true,
       "reserved_at": "2026-12-29T16:04:55.053571+00:00",
-      "last_confirmed_at": "2026-12-29T16:05:04.013558+00:00",
+      "last_confirmed_at": "2026-12-29T16:08:06.571697+00:00",
       "in_flight": null
     },
     {
@@ -857,16 +864,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-29T16:05:19Z",
-      "id": 52559409159
-    },
-    "telegram": {
       "status": "in_progress",
       "conclusion": null,
-      "updated_at": "2026-12-29T16:04:47Z",
-      "id": 52559409387
+      "updated_at": "2026-12-29T16:09:31Z",
+      "id": 52560299154
+    },
+    "telegram": {
+      "status": "pending",
+      "conclusion": null,
+      "updated_at": "2026-12-29T16:09:22Z",
+      "id": 52560299366
     },
     "backup": {
       "status": "completed",
