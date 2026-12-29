@@ -7,7 +7,7 @@
 <nav class="ops-nav" aria-label="Разделы кабинета"><a href="#operations">Контроль</a><a href="#queuePanel">Очередь</a><a href="#publishingHeading">Расписание</a><a href="#statsHeading">Аналитика</a><a href="#commentsHeading">Комментарии</a><a href="#siteEditor">Редактор</a><a href="#backupPanel">Копии</a><a href="#eventsPanel">Журнал</a></nav>
 <section id="operations" class="panel section"><div class="row"><div><h2>Состояние проекта</h2><p class="muted" id="opsUpdated">Проверка данных…</p></div><button id="opsRefresh">Обновить данные</button></div>
 <div class="cards"><div class="metric"><span>Сайт</span><strong id="opsSite">—</strong></div><div class="metric"><span>Готово к отправке</span><strong id="opsReady">—</strong></div><div class="metric"><span>Требуют внимания</span><strong id="opsAttention">—</strong></div></div>
-<div id="opsChecks"></div><h3>Управление</h3><div class="actions"><button class="primary" data-ops="check">Проверить</button><button data-ops="rebuild">Восстановить сайт</button><button data-ops="telegram">Запустить проверку публикаций</button></div><p id="opsCommandStatus" class="status" role="status">Команды выполняются при следующем запуске контроллера. Проверка Telegram соблюдает расписание, паузу и защиту от повторной отправки.</p><p class="muted">При недоступности сайта контроллер повторно проверяет страницы и запускает сборку не чаще одного раза в 30 минут. История отправок не сбрасывается.</p><div id="opsWorkflow"></div></section>
+<p id="opsLiveUpdated" class="muted" role="status">Проверяем доступность страниц…</p><div id="opsChecks"></div><h3>Управление</h3><div class="actions"><button class="primary" data-ops="check">Проверить</button><button data-ops="rebuild">Восстановить сайт</button><button data-ops="telegram">Запустить проверку публикаций</button></div><p id="opsCommandStatus" class="status" role="status">Проверка сайта выполняется сразу. Остальные команды ждут контроллер GitHub. Проверка Telegram соблюдает расписание, паузу и защиту от повторной отправки.</p><p class="muted">При недоступности сайта контроллер повторно проверяет страницы и запускает сборку не чаще одного раза в 30 минут. История отправок не сбрасывается. Если запуск задерживается, <a href="https://github.com/dnevniki-pamyati/dnevniki-pamyati.github.io/actions/workflows/site-operations.yml" target="_blank" rel="noopener">откройте журнал контроллера</a> и при необходимости запустите его в GitHub.</p><div id="opsWorkflow"></div></section>
 <section id="queuePanel" class="panel section"><div class="row"><h2>Материалы к публикации</h2><select id="opsFilter" aria-label="Статус материала"><option value="ready">Готовые</option><option value="all">Все</option><option value="pending">В работе</option><option value="deferred">Требуют проверки</option><option value="recorded">Учтённые</option><option value="invalid">Некорректные</option></select></div><div id="opsQueue"></div><p class="muted">«Учтён» означает наличие файла в журнале бота, а не независимое подтверждение отправки в Telegram. Тексты готовятся существующим расписанием ChatGPT.</p></section>
 <section id="backupPanel" class="panel section"><h2>Резервные копии</h2><p>Ежедневный архив репозитория хранится 30 дней. Содержит исходники, рассказы и состояние на момент создания. Не включает секреты GitHub или базу Firebase.</p><div class="actions"><button data-ops="backup">Создать копию</button><a href="https://github.com/dnevniki-pamyati/dnevniki-pamyati.github.io/actions/workflows/backup.yml" target="_blank" rel="noopener">Архивы и скачивание</a></div><p id="opsBackupStatus" class="status"></p></section>
 <section id="eventsPanel" class="panel section"><h2>Журнал событий</h2><div id="opsEvents"></div><p class="muted">Неудачные проверки отмечаются в GitHub Actions. Доставка email-уведомлений зависит от настроек GitHub.</p></section><section class="section" aria-labelledby="statsHeading"><div class="row"><h2 id="statsHeading">Статистика сайта</h2><div class="toolbar"><label for="range">Период</label><select id="range"><option value="1">Сегодня</option><option value="7" selected>7 дней</option><option value="30">30 дней</option></select><button id="refreshStats">Обновить</button></div></div>
@@ -79,7 +79,7 @@ $('reloadPublishing').onclick=loadPublishing;
 $('publishingForm').onsubmit=async e=>{e.preventDefault();if(!access)return;const token=epoch,mode=$('pubStoryMode').value;let times;try{times=normalizePublishingTimes($('pubStoryTimes').value);if(mode==='times'&&!times)throw Error('empty')}catch{$('publishingStatus').textContent='Укажите время в формате 08:00, 12:30; минуты 00/15/30/45 и не более одного времени в час.';return}const data={storyHours:Number($('pubStoryHours').value),promoHours:Number($('pubPromoHours').value),storyMode:mode,storyTimes:times,updatedAt:serverTimestamp()};for(const [k,id] of Object.entries(pubToggles))data[k]=$(id).checked;publishingDisabled(true);try{await setDoc(doc(db,'siteConfig','publishing'),data);if(access&&token===epoch){fillPublishing(data);$('publishingStatus').textContent='Настройки сохранены. Применение ожидается при следующем успешном чтении ботом.'}}catch(e){if(token===epoch)$('publishingStatus').textContent=e.code==='permission-denied'?'Недостаточно прав. Проверьте правила Firebase.':'Не удалось сохранить настройки.'}finally{if(token===epoch)publishingDisabled(false)}};
 async function readBanner(){const token=epoch;try{const r=await getDocFromServer(doc(db,'siteConfig','banner'));if(access&&token===epoch)$('bannerText').value=r.exists()?String(r.data().message||''):''}catch{if(token===epoch)$('bannerStatus').textContent='Настройки пока недоступны.'}}
 $('saveBanner').onclick=async()=>{if(!access)return;const token=epoch,b=$('saveBanner');b.disabled=true;try{await setDoc(doc(db,'siteConfig','banner'),{message:$('bannerText').value.trim(),updatedAt:serverTimestamp()});if(access&&token===epoch)$('bannerStatus').textContent='Объявление сохранено.'}catch{if(token===epoch)$('bannerStatus').textContent='Не удалось сохранить. Проверьте права.'}finally{b.disabled=false}};
-async function readArchive(){if(!access)return;const token=epoch;try{const r=await fetch('/read/',{cache:'no-store'});if(!r.ok)throw Error();const d=new DOMParser().parseFromString(await r.text(),'text/html');const map=new Map();for(const a of d.querySelectorAll('article.card h2 a,.hero-info h2 a')){const key=(a.getAttribute('href')||'').replace(/\.html$/,'');if(pathFor(key)&&!['home','archive','privacy'].includes(key))map.set(key,a.textContent.trim())}if(!access||token!==epoch)return;storyNames=map;storyItems=[...map];renderStories();populateStoryEditor()}catch{$('storyList').textContent='Не удалось загрузить каталог.'}}
+async function readArchive(){if(!access)return;const token=epoch;try{const r=await fetchText('/read/');if(!r.ok)throw Error();const d=new DOMParser().parseFromString(r.body,'text/html');const map=new Map();for(const a of d.querySelectorAll('article.card h2 a,.hero-info h2 a')){const key=(a.getAttribute('href')||'').replace(/\.html$/,'');if(pathFor(key)&&!['home','archive','privacy'].includes(key))map.set(key,a.textContent.trim())}if(!access||token!==epoch)return;storyNames=map;storyItems=[...map];renderStories();populateStoryEditor()}catch{$('storyList').textContent='Не удалось загрузить каталог.'}}
 function renderStories(){const term=$('storySearch').value.toLowerCase().trim(),items=storyItems.filter(([k,v])=>v.toLowerCase().includes(term));$('storyList').replaceChildren();for(const [key,title] of items.slice(0,storyLimit)){const r=el('div',undefined,'rank-row'),a=el('a',title);a.href=pathFor(key);r.append(a);$('storyList').append(r)}$('moreStories').hidden=items.length<=storyLimit;if(!items.length)$('storyList').append(el('p','Нет совпадений','muted'))}
 $('storySearch').oninput=()=>{storyLimit=20;renderStories()};$('moreStories').onclick=()=>{storyLimit+=20;renderStories()};
 function inc(map,k){map.set(k,(map.get(k)||0)+1)}
@@ -91,16 +91,100 @@ $('commentFilter').onchange=()=>comments(true);$('refreshComments').onclick=()=>
 $('signin').onclick=async()=>{const b=$('signin');b.disabled=true;$('loginStatus').textContent='Открываем вход…';try{await setPersistence(auth,browserSessionPersistence);await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$('loginStatus').textContent=e.code==='auth/operation-not-allowed'?'Включите Google как способ входа в Firebase.':e.code==='auth/unauthorized-domain'?'Домен сайта ещё не разрешён в настройках входа Firebase.':'Вход не выполнен. Попробуйте снова.'}finally{b.disabled=false}};
 $('logout').onclick=()=>signOut(auth);
 const OPS_RAW='https://raw.githubusercontent.com/dnevniki-pamyati/dnevniki-pamyati.github.io/ops-status/ops-status.json';
-let opsData=null,opsBusy=false,opsTimer=null,opsPending=null,opsPendingAt=0;
+const ACTIONS_BASE='https://github.com/dnevniki-pamyati/dnevniki-pamyati.github.io/actions/';
+let opsData=null,opsBusy=false,opsTimer=null,opsPending=null,opsPendingAt=0,opsLive=null,liveBusy=false,ownerRequest=null,ownerBusy=false,opsWriting=false;
 const opsNames={check:'Проверка',rebuild:'Восстановление сайта',telegram:'Проверка Telegram',backup:'Резервная копия'};
-const opsResults={reserved:'Запрос зарезервирован',checked:'Проверка выполнена',dispatched:'Задание запущено (результат ещё не подтверждён)',already_running:'Задание уже выполняется',error_or_unknown:'Ошибка или неизвестный результат'};
+const opsResults={reserved:'Запрос принят контроллером',checked:'Проверка выполнена',dispatched:'Задание запущено, ждём результат',already_running:'Задание уже выполняется',running:'Выполняется',success:'Задание успешно завершено',failed:'Задание завершилось с ошибкой или отменено',not_confirmed:'Результат не удалось подтвердить; повтор автоматически не запускается',error_or_unknown:'Ошибка или неизвестный результат'};
+const runNames={success:'Успешно',failure:'Ошибка',cancelled:'Отменено',in_progress:'Выполняется',queued:'В очереди',completed:'Завершено',waiting:'Ожидает',skipped:'Пропущено',timed_out:'Истекло время'};
 const queueNames={ready:'Готов к отправке',recorded:'Учтён в журнале',pending:'Отправляется',deferred:'Нужна проверка',invalid:'Ошибка файла'};
 const opsDate=s=>{const d=new Date(s);return isNaN(d)?'—':d.toLocaleString('ru-RU',{timeZone:'Asia/Almaty',dateStyle:'short',timeStyle:'short'})};
+const isFresh=(at,minutes)=>{const age=Date.now()-Date.parse(at);return Number.isFinite(age)&&age>=-60000&&age<minutes*60000};
+async function fetchText(url,timeout=15000){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
+  try{const res=await fetch(url,{cache:'no-store',signal:controller.signal});return {ok:res.ok,http:res.status,body:await res.text()}}
+  finally{clearTimeout(timer)}
+}
 function opsRow(root,label,detail,href){const r=el('div',undefined,'rank-row');const a=el(href?'a':'span',label);if(href){a.href=href;a.target='_blank';a.rel='noopener'}r.append(a,el('span',detail,'muted'));root.append(r)}
-function renderQueue(){const root=$('opsQueue');root.replaceChildren();const f=$('opsFilter').value;const rows=(opsData?.queue||[]).filter(x=>f==='all'||x.status===f);for(const x of rows){const slug=x.file.replace(/\.(json|txt)$/,'');const url=/^\d{8}T\d{2}(?:-[A-Za-z0-9_-]+)?$/.test(slug)?'/read/'+slug+'.html':null;opsRow(root,x.title,queueNames[x.status]+' · '+x.parts+' ч.'+(x.image?' · фото':'')+(x.confirmed!==undefined?' · подтверждено '+x.confirmed:''),url)}if(!rows.length)root.append(el('p','Нет материалов в этой категории.','muted'))}
-function renderOps(data){opsData=data;const checks=data.checks||[],q=data.queue||[],fresh=Date.now()-new Date(data.checkedAt)<20*60000;$('opsUpdated').textContent='Последняя проверка: '+opsDate(data.checkedAt)+(fresh?'':' · данные устарели');$('opsSite').textContent=!fresh?'Нет свежих данных':checks.length&&checks.every(x=>x.ok)?'Работает':'Ошибка';$('opsReady').textContent=q.filter(x=>x.status==='ready').length;$('opsAttention').textContent=q.filter(x=>['deferred','invalid'].includes(x.status)).length;const c=$('opsChecks');c.replaceChildren();for(const x of checks)opsRow(c,x.path,x.ok?'Доступно · '+x.ms+' мс':'Ошибка '+(x.http||'соединения'),x.path);const w=$('opsWorkflow');w.replaceChildren();for(const [k,n] of Object.entries({pages:'Сайт',telegram:'Telegram',backup:'Резервная копия'})){const x=data.workflows?.[k];if(x&&Number.isInteger(x.id))opsRow(w,n,(x.conclusion||x.status)+' · '+opsDate(x.updated_at),'https://github.com/dnevniki-pamyati/dnevniki-pamyati.github.io/actions/runs/'+x.id)}const b=data.workflows?.backup;$('opsBackupStatus').textContent=b?'Последний запуск: '+opsDate(b.updated_at)+' · '+(b.conclusion||b.status):'Копия ещё не подтверждена.';const events=$('opsEvents');events.replaceChildren();for(const x of [...(data.events||[])].reverse())opsRow(events,opsNames[x.action]||x.action,opsDate(x.at)+' · '+(opsResults[x.result]||x.result));if(!events.children.length)events.append(el('p','Событий пока нет.','muted'));if(opsPending&&data.lastCommand?.id===opsPending){$('opsCommandStatus').textContent=opsResults[data.lastCommand.result]||data.lastCommand.result;if(data.lastCommand.result!=='reserved')opsPending=null}else if(!opsPending&&data.lastCommand)$('opsCommandStatus').textContent='Последняя команда: '+opsNames[data.lastCommand.action]+' · '+(opsResults[data.lastCommand.result]||data.lastCommand.result);renderQueue()}
-async function loadOps(){if(!access||opsBusy)return;opsBusy=true;const token=epoch;try{const r=await fetch(OPS_RAW+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();if(access&&token===epoch)renderOps(data)}catch{if(access&&token===epoch)$('opsUpdated').textContent='Контроллер ещё не подтвердил данные либо GitHub временно недоступен.'}finally{opsBusy=false}}
-$('opsRefresh').onclick=loadOps;$('opsFilter').onchange=renderQueue;
-document.querySelectorAll('[data-ops]').forEach(b=>b.onclick=async()=>{if(opsPending&&Date.now()-opsPendingAt>3600000)opsPending=null;if(!access||opsPending)return;const action=b.dataset.ops;if(!Object.hasOwn(opsNames,action))return;if(!confirm('Выполнить: '+opsNames[action]+'?'))return;const token=epoch;b.disabled=true;try{const ref=doc(db,'siteConfig','operations'),prior=await getDocFromServer(ref);if(prior.exists()){const old=prior.data();const age=Date.now()-(old.updatedAt?.toMillis()||0);if(age<3600000&&opsData?.lastCommand?.id!==old.requestId){$('opsCommandStatus').textContent='Предыдущая команда ещё ожидает контроллер.';return}}const id=crypto.randomUUID();await setDoc(ref,{requestId:id,action,updatedAt:serverTimestamp()});if(access&&token===epoch){opsPending=id;opsPendingAt=Date.now();$('opsCommandStatus').textContent='Команда принята Firebase; ждём выполнения GitHub Actions.';loadOps()}}catch{if(access&&token===epoch)$('opsCommandStatus').textContent='Команда не записана. Проверьте опубликованные правила Firebase или повторите позже.'}finally{b.disabled=false}});
-onAuthStateChanged(auth,async user=>{const token=++epoch;access=false;clearInterval(opsTimer);opsPending=null;opsData=null;clear();$('login').hidden=false;$('logout').hidden=!user;$('setup').hidden=true;$('loginStatus').textContent='';if(!user||user.isAnonymous)return;$('signin').disabled=true;try{$('loginStatus').textContent='Проверяем права…';const role=await getDocFromServer(doc(db,'admins',user.uid));if(token!==epoch)return;if(!role.exists()||role.data().active!==true)throw Error('role');access=true;$('login').hidden=true;$('dashboard').hidden=false;$('account').textContent=user.displayName||'Автор';await readArchive();stats();comments();readBanner();loadEditor();loadPublishing();loadOps();opsTimer=setInterval(loadOps,60000)}catch(e){if(token!==epoch)return;$('loginStatus').textContent='Права администратора ещё не подтверждены.';$('setup').hidden=false;$('uid').textContent=user.uid}finally{$('signin').disabled=false}});
+function renderQueue(){const root=$('opsQueue');root.replaceChildren();const f=$('opsFilter').value;const rows=(opsData?.queue||[]).filter(x=>f==='all'||x.status===f);for(const x of rows){const slug=x.file.replace(/\.(json|txt)$/,'');const url=/^\d{8}T\d{2}(?:-[A-Za-z0-9_-]+)?$/.test(slug)?'/read/'+slug+'.html':null;opsRow(root,x.title,(queueNames[x.status]||x.status)+' · '+x.parts+' ч.'+(x.image?' · фото':'')+(x.confirmed!==undefined?' · подтверждено '+x.confirmed:''),url)}if(!rows.length)root.append(el('p',opsData?'Нет материалов в этой категории.':'Очередь ещё не загружена.','muted'))}
+function renderHealth(){
+  const source=isFresh(opsLive?.checkedAt,20)?opsLive:(opsData||opsLive),checks=source?.checks||[],fresh=isFresh(source?.checkedAt,20);
+  $('opsSite').textContent=!checks.length?'Проверяется':!fresh?'Нет свежих данных':checks.every(x=>x.ok)?'Работает':'Требует проверки';
+  $('opsLiveUpdated').textContent=checks.length?(source===opsLive?'Проверка из браузера: ':'Проверка контроллером: ')+opsDate(source.checkedAt)+(fresh?'':' · данные устарели'):'Проверяем доступность страниц…';
+  const c=$('opsChecks');c.replaceChildren();
+  for(const x of checks){const detail=x.ok?'Доступно · '+x.ms+' мс':x.http===200?'HTTP 200 · не найдено ожидаемое содержимое':x.http?'HTTP '+x.http:'Нет соединения или превышено время ожидания';opsRow(c,x.path,detail,x.path)}
+}
+const LIVE_CHECKS=[['/',['href="/read/"']],['/read/',['class="archive-head"','id="story-search"','id="story-sort"']],['/admin.html',['id="login"','id="operations"']],['/dzen.xml',['<rss','<channel>']]];
+async function checkLive(){
+  if(!access||liveBusy)return;liveBusy=true;const token=epoch,b=document.querySelector('[data-ops="check"]');b.disabled=true;
+  $('opsLiveUpdated').textContent='Проверяем страницы прямо сейчас…';
+  try{
+    const checks=await Promise.all(LIVE_CHECKS.map(async([path,markers])=>{const start=performance.now();try{const r=await fetchText(path+'?health='+Date.now());return {path,http:r.http,ok:r.ok&&markers.every(s=>r.body.includes(s)),ms:Math.round(performance.now()-start)}}catch{return {path,http:0,ok:false}}}));
+    if(access&&token===epoch){opsLive={checkedAt:new Date().toISOString(),checks};renderHealth()}
+  }finally{liveBusy=false;b.disabled=false}
+}
+function commandText(message,runId){
+  const node=$('opsCommandStatus');node.textContent=message;
+  if(Number.isInteger(runId)){const link=el('a','Открыть результат задания');link.href=ACTIONS_BASE+'runs/'+runId;link.target='_blank';link.rel='noopener';node.append(' · ',link)}
+}
+function renderCommand(){
+  const last=opsData?.lastCommand;
+  if(opsPending&&last?.id===opsPending){opsPending=null;opsPendingAt=0}
+  const current=ownerRequest&&ownerRequest.requestId!==last?.id?ownerRequest:null;
+  const waiting=!!current&&Date.now()-current.at<3600000;
+  const localWaiting=!!opsPending&&Date.now()-opsPendingAt<3600000;
+  if(opsWriting){commandText('Записываем команду…')}
+  else if(waiting||localWaiting){commandText('Команда принята. Ожидает контроллер GitHub; при задержке планировщика откройте журнал контроллера.')}
+  else if(current){commandText('Время ожидания команды «'+(opsNames[current.action]||current.action)+'» истекло. Проверьте журнал перед повторным запуском.')}
+  else if(last){
+    const label=opsNames[last.action]||last.action;
+    commandText('Последняя команда: '+label+' · '+(opsResults[last.result]||last.result)+(last.reused?' (использовано уже запущенное задание)':'')+(last.action==='telegram'&&last.result==='success'?' (проверка расписания завершена, это не подтверждение публикации)':''),last.run_id);
+  }else{commandText('Проверка сайта выполняется сразу. Остальные команды ждут контроллер GitHub.')}
+  const processing=last&&['reserved','dispatched','running','already_running'].includes(last.result)&&isFresh(last.at,60);
+  document.querySelectorAll('[data-ops]:not([data-ops="check"])').forEach(b=>{b.disabled=!!(opsWriting||waiting||localWaiting||processing)});
+}
+async function syncOwnerRequest(){
+  if(!access||ownerBusy)return;ownerBusy=true;const token=epoch;
+  try{const r=await getDocFromServer(doc(db,'siteConfig','operations'));if(access&&token===epoch){const row=r.data();ownerRequest=r.exists()?{requestId:row.requestId,action:row.action,at:row.updatedAt?.toMillis()||0}:null;renderCommand()}}
+  catch(e){if(access&&token===epoch&&!opsData&&!opsPending)commandText(e.code==='permission-denied'?'Нет доступа к командам Firebase.':'Не удалось прочитать команду. Проверьте соединение.')}
+  finally{ownerBusy=false}
+}
+function renderOps(data){
+  opsData=data;const q=data.queue||[],fresh=isFresh(data.checkedAt,20);
+  $('opsUpdated').textContent='Очередь и задания: '+opsDate(data.checkedAt)+(fresh?'':' · данные контроллера устарели');
+  $('opsReady').textContent=q.filter(x=>x.status==='ready').length;
+  $('opsAttention').textContent=q.filter(x=>['deferred','invalid'].includes(x.status)).length;
+  renderHealth();const w=$('opsWorkflow');w.replaceChildren();
+  for(const [k,n] of Object.entries({pages:'Сайт',telegram:'Telegram',backup:'Резервная копия'})){const x=data.workflows?.[k];if(x&&Number.isInteger(x.id))opsRow(w,n,(runNames[x.conclusion||x.status]||x.conclusion||x.status)+' · '+opsDate(x.updated_at),ACTIONS_BASE+'runs/'+x.id)}
+  const b=data.workflows?.backup;$('opsBackupStatus').textContent=b?'Последний запуск: '+opsDate(b.updated_at)+' · '+(runNames[b.conclusion||b.status]||b.conclusion||b.status):'Копия ещё не подтверждена.';
+  const events=$('opsEvents');events.replaceChildren();for(const x of [...(data.events||[])].reverse())opsRow(events,opsNames[x.action]||x.action,opsDate(x.at)+' · '+(opsResults[x.result]||x.result));
+  if(!events.children.length)events.append(el('p','Событий пока нет.','muted'));
+  renderCommand();renderQueue()
+}
+async function loadOps(){
+  if(!access||opsBusy)return;opsBusy=true;const token=epoch,b=$('opsRefresh');b.disabled=true;
+  syncOwnerRequest();
+  try{const r=await fetchText(OPS_RAW+'?t='+Date.now());if(!r.ok)throw Error();const data=JSON.parse(r.body);if(!Array.isArray(data.queue)||!Array.isArray(data.checks))throw Error('report');if(access&&token===epoch)renderOps(data)}
+  catch{if(access&&token===epoch)$('opsUpdated').textContent='Отчёт контроллера не удалось получить.'+(opsData?' Последние данные: '+opsDate(opsData.checkedAt):'')}
+  finally{opsBusy=false;b.disabled=false}
+}
+$('opsRefresh').onclick=()=>{loadOps();checkLive()};
+document.querySelector('[data-ops="check"]').onclick=()=>{checkLive();loadOps()};
+$('opsFilter').onchange=renderQueue;
+document.querySelectorAll('[data-ops]:not([data-ops="check"])').forEach(b=>b.onclick=async()=>{
+  if(!access||opsWriting)return;const action=b.dataset.ops;if(!Object.hasOwn(opsNames,action))return;if(!confirm('Выполнить: '+opsNames[action]+'?'))return;
+  const token=epoch;opsWriting=true;renderCommand();
+  try{
+    const ref=doc(db,'siteConfig','operations'),prior=await getDocFromServer(ref);
+    if(!access||token!==epoch)return;
+    if(prior.exists()){
+      const old=prior.data(),age=Date.now()-(old.updatedAt?.toMillis()||0);
+      ownerRequest={requestId:old.requestId,action:old.action,at:old.updatedAt?.toMillis()||0};
+      if(age<3600000&&opsData?.lastCommand?.id!==old.requestId){opsWriting=false;renderCommand();return}
+    }
+    const id=crypto.randomUUID();await setDoc(ref,{requestId:id,action,updatedAt:serverTimestamp()});
+    if(access&&token===epoch){opsPending=id;opsPendingAt=Date.now();ownerRequest={requestId:id,action,at:opsPendingAt};opsWriting=false;renderCommand();loadOps()}
+  }catch(e){if(access&&token===epoch){opsWriting=false;renderCommand();commandText(e.code==='permission-denied'?'Команда не записана: недостаточно прав или слишком частый запрос.':'Не удалось подтвердить запись команды. Обновите данные перед повторным запуском.');syncOwnerRequest()}}
+  finally{opsWriting=false;if(access&&token===epoch)document.querySelectorAll('[data-ops]:not([data-ops="check"])').forEach(b=>{if(!opsPending&&!ownerRequest)b.disabled=false})}
+});
+onAuthStateChanged(auth,async user=>{const token=++epoch;access=false;clearInterval(opsTimer);opsPending=null;opsPendingAt=0;opsData=null;opsLive=null;ownerRequest=null;opsWriting=false;clear();$('login').hidden=false;$('logout').hidden=!user;$('setup').hidden=true;$('loginStatus').textContent='';if(!user||user.isAnonymous)return;$('signin').disabled=true;try{$('loginStatus').textContent='Проверяем права…';const role=await getDocFromServer(doc(db,'admins',user.uid));if(token!==epoch)return;if(!role.exists()||role.data().active!==true)throw Error('role');access=true;$('login').hidden=true;$('dashboard').hidden=false;$('account').textContent=user.displayName||'Автор';readArchive();stats();comments();readBanner();loadEditor();loadPublishing();loadOps();checkLive();opsTimer=setInterval(()=>{loadOps();if(!isFresh(opsLive?.checkedAt,5))checkLive()},60000)}catch(e){if(token!==epoch)return;$('loginStatus').textContent='Права администратора ещё не подтверждены.';$('setup').hidden=false;$('uid').textContent=user.uid}finally{$('signin').disabled=false}});
 </script></body></html>

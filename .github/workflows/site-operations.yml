@@ -3,10 +3,19 @@ on:
   schedule:
     - cron: '3-59/5 * * * *'
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Обновление сайта с YouTube', 'Telegram — Дневники памяти', 'Резервная копия проекта']
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:
       - 'site_operations.py'
+      - 'admin.html'
+      - 'build_dzen.py'
+      - 'telegram-wakeup.json'
+      - 'telegram_stories/**'
+      - 'telegram-state.json'
       - '.github/workflows/site-operations.yml'
 permissions:
   contents: write
