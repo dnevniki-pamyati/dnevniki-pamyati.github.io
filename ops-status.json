@@ -836,19 +836,14 @@
     "id": "906c2c5a-17a8-43cb-8919-37d44b7b391f",
     "action": "rebuild",
     "at": "2026-12-29T08:20:45.789513+00:00",
-    "result": "reserved"
+    "result": "running",
+    "workflow": "pages.yml",
+    "reused": true,
+    "run_id": 52480614810,
+    "run_status": "in_progress",
+    "conclusion": null
   },
   "events": [
-    {
-      "at": "2026-12-24T21:40:25.226730+00:00",
-      "action": "rebuild",
-      "result": "reserved"
-    },
-    {
-      "at": "2026-12-24T21:40:28.625716+00:00",
-      "action": "rebuild",
-      "result": "dispatched"
-    },
     {
       "at": "2026-12-25T01:50:36.285852+00:00",
       "action": "rebuild",
@@ -1038,6 +1033,16 @@
       "at": "2026-12-29T08:20:45.789530+00:00",
       "action": "rebuild",
       "result": "reserved"
+    },
+    {
+      "at": "2026-12-29T08:20:47.385642+00:00",
+      "action": "rebuild",
+      "result": "already_running"
+    },
+    {
+      "at": "2026-12-29T08:20:47.596865+00:00",
+      "action": "rebuild",
+      "result": "running"
     }
   ],
   "lastRepairAt": "2026-12-29T08:20:45.789526+00:00"
