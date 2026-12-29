@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2026-12-29T22:09:01.664836+00:00",
+  "checkedAt": "2026-12-29T22:13:28.881707+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 236
+      "ms": 71
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 133
+      "ms": 246
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 119
+      "ms": 66
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 280
+      "ms": 355
     }
   ],
   "queue": [
@@ -653,14 +653,12 @@
     {
       "file": "20261224T12.json",
       "title": "В списке гостей на день рождения дочери её имя было зачёркнуто",
-      "status": "pending",
+      "status": "published",
       "parts": 4,
       "image": true,
-      "confirmed": 2,
+      "confirmed": 4,
       "photo_confirmed": true,
-      "reserved_at": "2026-12-29T22:03:53.998264+00:00",
-      "last_confirmed_at": "2026-12-29T22:07:05.476880+00:00",
-      "in_flight": null
+      "finished_at": "2026-12-29T22:13:12.285808+00:00"
     },
     {
       "file": "20261224T11.json",
@@ -915,9 +913,9 @@
       "id": 52624257578
     },
     "telegram": {
-      "status": "pending",
+      "status": "in_progress",
       "conclusion": null,
-      "updated_at": "2026-12-29T22:08:05Z",
+      "updated_at": "2026-12-29T22:13:25Z",
       "id": 52624257529
     },
     "backup": {
