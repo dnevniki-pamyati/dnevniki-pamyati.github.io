@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-29T11:00:44.558765+00:00",
+  "checkedAt": "2026-12-29T11:09:55.909716+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 150
+      "ms": 133
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 344
+      "ms": 233
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 201
+      "ms": 129
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 491
+      "ms": 284
     }
   ],
   "queue": [
+    {
+      "file": "20261229T11.json",
+      "title": "Лада собрала деньги на пальто для одноклассницы, а та потребовала вернуть все переводы",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261229T08.json",
       "title": "Племянник заказал торт, который его тётя двадцать лет отказывалась печь",
@@ -817,16 +824,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-29T11:00:31Z",
-      "id": 52506143168
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-29T11:09:46Z",
+      "id": 52507807529
     },
     "telegram": {
       "status": "completed",
       "conclusion": "success",
-      "updated_at": "2026-12-29T11:00:06Z",
-      "id": 52506143277
+      "updated_at": "2026-12-29T11:09:53Z",
+      "id": 52507807489
     },
     "backup": {
       "status": "completed",
