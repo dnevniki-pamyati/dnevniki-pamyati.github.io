@@ -18,15 +18,11 @@
     "part_message_ids": [
       186,
       187,
-      188
+      188,
+      189
     ],
     "photo_message_id": 185,
-    "last_confirmed_at": "2026-12-29T03:40:36.915398+00:00",
-    "in_flight": {
-      "kind": "part",
-      "index": 3,
-      "started_at": "2026-12-29T03:43:36.915557+00:00"
-    }
+    "last_confirmed_at": "2026-12-29T03:43:38.892999+00:00"
   },
   "last_message_id": 184,
   "published_stories": [
