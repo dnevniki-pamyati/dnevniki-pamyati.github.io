@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-30T21:57:44.516772+00:00",
+  "checkedAt": "2026-12-30T22:02:01.226989+00:00",
   "checks": [
     {
       "path": "/",
@@ -11,22 +11,29 @@
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 68
+      "ms": 215
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 40
+      "ms": 47
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 393
+      "ms": 320
     }
   ],
   "queue": [
+    {
+      "file": "20261230T22.json",
+      "title": "Дочь не хотела, чтобы родители жениха узнали, кем работает её отец",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261230T21.json",
       "title": "Мужчина принёс в бассейн красную шапку и попросил найти её хозяина",
@@ -786,9 +793,14 @@
     {
       "file": "20261226T02.json",
       "title": "Она вписала подругу в список тех, кого собирались уволить",
-      "status": "ready",
+      "status": "pending",
       "parts": 4,
-      "image": true
+      "image": true,
+      "confirmed": 1,
+      "photo_confirmed": true,
+      "reserved_at": "2026-12-30T22:00:04.701959+00:00",
+      "last_confirmed_at": "2026-12-30T22:00:13.382782+00:00",
+      "in_flight": null
     },
     {
       "file": "20261226T01.json",
@@ -1077,16 +1089,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-30T21:57:31Z",
-      "id": 52848111356
-    },
-    "telegram": {
       "status": "in_progress",
       "conclusion": null,
-      "updated_at": "2026-12-30T21:56:59Z",
-      "id": 52848111324
+      "updated_at": "2026-12-30T22:01:45Z",
+      "id": 52848852987
+    },
+    "telegram": {
+      "status": "pending",
+      "conclusion": null,
+      "updated_at": "2026-12-30T22:01:37Z",
+      "id": 52848853072
     },
     "backup": {
       "status": "completed",
