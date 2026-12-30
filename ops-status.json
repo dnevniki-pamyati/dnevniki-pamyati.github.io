@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2026-12-30T10:09:55.107321+00:00",
+  "checkedAt": "2026-12-30T10:14:58.349774+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 251
+      "ms": 132
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 134
+      "ms": 140
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 115
+      "ms": 224
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 543
+      "ms": 555
     }
   ],
   "queue": [
@@ -723,14 +723,12 @@
     {
       "file": "20261226T00.json",
       "title": "Сын приехал на вокзал, чтобы уговорить мать отказаться от поездки",
-      "status": "pending",
+      "status": "published",
       "parts": 4,
       "image": true,
-      "confirmed": 2,
+      "confirmed": 4,
       "photo_confirmed": true,
-      "reserved_at": "2026-12-30T10:05:11.221051+00:00",
-      "last_confirmed_at": "2026-12-30T10:08:20.053165+00:00",
-      "in_flight": null
+      "finished_at": "2026-12-30T10:14:25.095924+00:00"
     },
     {
       "file": "20261225T23.json",
@@ -1005,9 +1003,9 @@
       "id": 52727807422
     },
     "telegram": {
-      "status": "pending",
-      "conclusion": null,
-      "updated_at": "2026-12-30T10:08:58Z",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-30T10:14:51Z",
       "id": 52727807364
     },
     "backup": {
