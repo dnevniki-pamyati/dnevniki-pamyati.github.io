@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2026-12-30T07:58:07.955822+00:00",
+  "checkedAt": "2026-12-30T08:00:23.855922+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 205
+      "ms": 234
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 215
+      "ms": 130
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 128
+      "ms": 120
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 251
+      "ms": 183
     }
   ],
   "queue": [
@@ -979,9 +979,9 @@
       "id": 52707267583
     },
     "telegram": {
-      "status": "in_progress",
-      "conclusion": null,
-      "updated_at": "2026-12-30T07:57:24Z",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-30T08:00:08Z",
       "id": 52707267562
     },
     "backup": {
