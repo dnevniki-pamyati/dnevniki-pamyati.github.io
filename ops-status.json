@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-30T14:01:37.516087+00:00",
+  "checkedAt": "2026-12-30T14:05:12.873096+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 259
+      "ms": 971
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 305
+      "ms": 257
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 205
+      "ms": 233
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 481
+      "ms": 201
     }
   ],
   "queue": [
+    {
+      "file": "20261230T14.json",
+      "title": "Муж три вечера ждал её за дверью клуба, но так и не вошёл",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261230T13.json",
       "title": "Отец пришёл за грамотой дочери, а ушёл с кормушкой сына",
@@ -1018,16 +1025,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-30T14:01:23Z",
-      "id": 52765131279
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-30T14:05:08Z",
+      "id": 52765993708
     },
     "telegram": {
       "status": "completed",
       "conclusion": "failure",
-      "updated_at": "2026-12-30T14:00:05Z",
-      "id": 52765082543
+      "updated_at": "2026-12-30T14:05:13Z",
+      "id": 52765993694
     },
     "backup": {
       "status": "completed",
