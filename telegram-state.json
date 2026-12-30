@@ -16,16 +16,13 @@
     "sha256": "7915df547315e16da7774b7c3317a9c494bed3eafc796156462ec9b6ba16667b",
     "checkpoint_version": 2,
     "reserved_at": "2026-12-30T04:00:04.889169+00:00",
-    "part_message_ids": [],
+    "part_message_ids": [
+      212
+    ],
     "total_parts": 4,
     "has_photo": true,
     "photo_message_id": 211,
-    "last_confirmed_at": "2026-12-30T04:00:08.947578+00:00",
-    "in_flight": {
-      "kind": "part",
-      "index": 0,
-      "started_at": "2026-12-30T04:00:10.598449+00:00"
-    }
+    "last_confirmed_at": "2026-12-30T04:00:12.634282+00:00"
   },
   "last_message_id": 210,
   "published_stories": [
