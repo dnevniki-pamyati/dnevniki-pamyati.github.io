@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-30T06:00:31.544141+00:00",
+  "checkedAt": "2026-12-30T06:01:17.087522+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 233
+      "ms": 271
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 319
+      "ms": 270
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 251
+      "ms": 207
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 457
+      "ms": 503
     }
   ],
   "queue": [
+    {
+      "file": "20261230T06.json",
+      "title": "Сын попросил отнести их новогоднюю ёлку на третий этаж",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261230T05.json",
       "title": "Часы, которые Глеб остановил перед Новым годом",
@@ -959,16 +966,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "queued",
+      "status": "pending",
       "conclusion": null,
-      "updated_at": "2026-12-30T06:00:25Z",
-      "id": 52691084158
+      "updated_at": "2026-12-30T06:01:06Z",
+      "id": 52691187758
     },
     "telegram": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-30T06:00:08Z",
-      "id": 52690564783
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-30T06:01:13Z",
+      "id": 52691187751
     },
     "backup": {
       "status": "completed",
