@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-30T20:00:28.234947+00:00",
+  "checkedAt": "2026-12-30T20:02:18.666548+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 232
+      "ms": 94
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 127
+      "ms": 77
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 119
+      "ms": 80
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 413
+      "ms": 122
     }
   ],
   "queue": [
+    {
+      "file": "20261230T20.json",
+      "title": "Сын увидел объявление о передаче отцовского аквариума и приехал к матери",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261230T19.json",
       "title": "Она пожаловалась на соседку, а за её дверью увидела собственную дочь",
@@ -1063,16 +1070,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-30T19:58:51Z",
-      "id": 52828629822
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-30T20:02:14Z",
+      "id": 52829287410
     },
     "telegram": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-30T20:00:06Z",
-      "id": 52828629858
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-30T20:02:15Z",
+      "id": 52829287545
     },
     "backup": {
       "status": "completed",
