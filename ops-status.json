@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-30T02:02:09.709974+00:00",
+  "checkedAt": "2026-12-30T02:05:15.486837+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 237
+      "ms": 249
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 252
+      "ms": 358
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 172
+      "ms": 112
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 328
+      "ms": 390
     }
   ],
   "queue": [
+    {
+      "file": "20261230T02.json",
+      "title": "Мать отправила голосовое сообщение дочери в семейный чат. Через час дочь отменила свой приезд",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261230T01.json",
       "title": "У матери появился новый муж, а фотографии отца исчезли со стены",
@@ -928,16 +935,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-30T02:01:56Z",
-      "id": 52659288617
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-30T02:05:11Z",
+      "id": 52659823342
     },
     "telegram": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-30T02:01:31Z",
-      "id": 52659288598
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-30T02:05:11Z",
+      "id": 52659823386
     },
     "backup": {
       "status": "completed",
