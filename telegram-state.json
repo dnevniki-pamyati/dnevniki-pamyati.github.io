@@ -7,11 +7,15 @@
     "NFjMnAxyNbo",
     "wztPeel-frY",
     "WJwCjVfrezc",
-    "PwiPQVGwuI4"
+    "PwiPQVGwuI4",
+    "Wl-HTwr1u30"
   ],
   "fallback_index": 1,
-  "last_slot": "2026-12-30T04",
-  "pending": null,
+  "last_slot": "2026-12-30T10",
+  "pending": {
+    "key": "Wl-HTwr1u30",
+    "sha256": "d34b6d4b987e6a12f30284d1f6059b2bce03166dc117cde6c30f4d4092388745"
+  },
   "last_message_id": 216,
   "published_stories": [
     "20261222T16-seed.txt",
