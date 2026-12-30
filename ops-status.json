@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2026-12-30T22:02:35.699981+00:00",
+  "checkedAt": "2026-12-30T22:09:41.433967+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 268
+      "ms": 169
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 366
+      "ms": 149
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 414
+      "ms": 130
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 422
+      "ms": 233
     }
   ],
   "queue": [
@@ -793,14 +793,12 @@
     {
       "file": "20261226T02.json",
       "title": "Она вписала подругу в список тех, кого собирались уволить",
-      "status": "pending",
+      "status": "published",
       "parts": 4,
       "image": true,
-      "confirmed": 1,
+      "confirmed": 4,
       "photo_confirmed": true,
-      "reserved_at": "2026-12-30T22:00:04.701959+00:00",
-      "last_confirmed_at": "2026-12-30T22:00:13.382782+00:00",
-      "in_flight": null
+      "finished_at": "2026-12-30T22:09:21.718084+00:00"
     },
     {
       "file": "20261226T01.json",
@@ -1095,9 +1093,9 @@
       "id": 52848852987
     },
     "telegram": {
-      "status": "pending",
-      "conclusion": null,
-      "updated_at": "2026-12-30T22:01:37Z",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-30T22:09:41Z",
       "id": 52848853072
     },
     "backup": {
