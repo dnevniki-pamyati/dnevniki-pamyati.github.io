@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-30T12:00:40.988293+00:00",
+  "checkedAt": "2026-12-30T12:04:31.588779+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 206
+      "ms": 139
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 311
+      "ms": 157
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 98
+      "ms": 123
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 140
+      "ms": 210
     }
   ],
   "queue": [
+    {
+      "file": "20261230T12.json",
+      "title": "На мамин юбилей бабушка пригласила женщину, которую та не видела тридцать семь лет",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261230T11.json",
       "title": "Свекровь положила ключи на стол через неделю после моего решения развестись",
@@ -1004,16 +1011,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-30T12:00:23Z",
-      "id": 52745389769
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-30T12:04:24Z",
+      "id": 52746118592
     },
     "telegram": {
       "status": "completed",
       "conclusion": "success",
-      "updated_at": "2026-12-30T12:00:08Z",
-      "id": 52745389880
+      "updated_at": "2026-12-30T12:04:29Z",
+      "id": 52746118660
     },
     "backup": {
       "status": "completed",
