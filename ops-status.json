@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-30T02:57:34.406029+00:00",
+  "checkedAt": "2026-12-30T03:00:21.366046+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 236
+      "ms": 141
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 271
+      "ms": 53
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 126
+      "ms": 159
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 248
+      "ms": 359
     }
   ],
   "queue": [
+    {
+      "file": "20261230T03.json",
+      "title": "Квартиру Клавдии Ильиничны залило сверху. Она поднялась требовать деньги с квартирантки сына",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261230T02.json",
       "title": "Мать отправила голосовое сообщение дочери в семейный чат. Через час дочь отменила свой приезд",
@@ -935,16 +942,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-30T02:57:21Z",
-      "id": 52666873386
+      "status": "queued",
+      "conclusion": null,
+      "updated_at": "2026-12-30T03:00:18Z",
+      "id": 52667332443
     },
     "telegram": {
-      "status": "in_progress",
+      "status": "queued",
       "conclusion": null,
-      "updated_at": "2026-12-30T02:56:51Z",
-      "id": 52666873364
+      "updated_at": "2026-12-30T03:00:15Z",
+      "id": 52667332502
     },
     "backup": {
       "status": "completed",
