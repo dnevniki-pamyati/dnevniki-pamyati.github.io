@@ -12,23 +12,8 @@
   ],
   "fallback_index": 1,
   "last_slot": "2026-12-30T10",
-  "pending": {
-    "key": "20261226T00.json",
-    "sha256": "b558cfd9d8e1703923d27fc187879ed44ba54090a8793f82a6dc3126b999db3c",
-    "checkpoint_version": 2,
-    "reserved_at": "2026-12-30T10:05:11.221051+00:00",
-    "part_message_ids": [
-      219,
-      220,
-      221,
-      222
-    ],
-    "total_parts": 4,
-    "has_photo": true,
-    "photo_message_id": 218,
-    "last_confirmed_at": "2026-12-30T10:14:23.724590+00:00"
-  },
-  "last_message_id": 217,
+  "pending": null,
+  "last_message_id": 222,
   "published_stories": [
     "20261222T16-seed.txt",
     "20261222T17.json",
@@ -165,6 +150,16 @@
       ],
       "photo_message_id": 211,
       "finished_at": "2026-12-30T04:09:20.859491+00:00"
+    },
+    "20261226T00.json": {
+      "part_message_ids": [
+        219,
+        220,
+        221,
+        222
+      ],
+      "photo_message_id": 218,
+      "finished_at": "2026-12-30T10:14:25.095924+00:00"
     }
   }
 }
