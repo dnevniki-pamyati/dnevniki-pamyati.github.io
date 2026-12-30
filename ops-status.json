@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-30T15:04:07.025992+00:00",
+  "checkedAt": "2026-12-30T15:07:53.992150+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 87
+      "ms": 130
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 86
+      "ms": 131
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 77
+      "ms": 116
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 101
+      "ms": 247
     }
   ],
   "queue": [
+    {
+      "file": "20261230T15.json",
+      "title": "Они вместе приехали в загс, а попросили отвезти их по разным адресам",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261230T14.json",
       "title": "Муж три вечера ждал её за дверью клуба, но так и не вошёл",
@@ -1025,16 +1032,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-30T15:03:30Z",
-      "id": 52776227561
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-30T15:07:44Z",
+      "id": 52777096068
     },
     "telegram": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-30T15:03:07Z",
-      "id": 52776227553
+      "status": "queued",
+      "conclusion": null,
+      "updated_at": "2026-12-30T15:07:33Z",
+      "id": 52777096436
     },
     "backup": {
       "status": "completed",
