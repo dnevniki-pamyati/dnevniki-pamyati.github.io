@@ -18,17 +18,13 @@
     "checkpoint_version": 2,
     "reserved_at": "2026-12-30T22:00:04.701959+00:00",
     "part_message_ids": [
-      230
+      230,
+      231
     ],
     "total_parts": 4,
     "has_photo": true,
     "photo_message_id": 229,
-    "last_confirmed_at": "2026-12-30T22:00:13.382782+00:00",
-    "in_flight": {
-      "kind": "part",
-      "index": 1,
-      "started_at": "2026-12-30T22:03:13.382922+00:00"
-    }
+    "last_confirmed_at": "2026-12-30T22:03:15.801939+00:00"
   },
   "last_message_id": 228,
   "published_stories": [
