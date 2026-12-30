@@ -11,8 +11,16 @@
     "Wl-HTwr1u30"
   ],
   "fallback_index": 1,
-  "last_slot": "2026-12-30T16",
-  "pending": null,
+  "last_slot": "2026-12-30T22",
+  "pending": {
+    "key": "20261226T02.json",
+    "sha256": "eb86acd565d73645e7bdf44dd11e1125898610a304336b08d56732cfb58e1e9f",
+    "checkpoint_version": 2,
+    "reserved_at": "2026-12-30T22:00:04.701959+00:00",
+    "part_message_ids": [],
+    "total_parts": 4,
+    "has_photo": true
+  },
   "last_message_id": 228,
   "published_stories": [
     "20261222T16-seed.txt",
@@ -52,9 +60,10 @@
     "20261224T12.json",
     "20261225T23.json",
     "20261226T00.json",
-    "20261226T01.json"
+    "20261226T01.json",
+    "20261226T02.json"
   ],
-  "last_story_slot": "2026-12-30T16",
+  "last_story_slot": "2026-12-30T22",
   "seed_footer_updated": true,
   "welcome_cover_installed": true,
   "welcome_pending": false,
