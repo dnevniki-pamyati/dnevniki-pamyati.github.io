@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-30T09:05:19.855183+00:00",
+  "checkedAt": "2026-12-30T09:08:09.320802+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 248
+      "ms": 173
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 292
+      "ms": 120
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 114
+      "ms": 172
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 438
+      "ms": 384
     }
   ],
   "queue": [
+    {
+      "file": "20261230T09.json",
+      "title": "Напарника хотели лишить премии за тираж, который испортил Степан",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261230T08.json",
       "title": "Мать купила себе машину, а сын уже обещал её жене",
@@ -980,16 +987,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-30T09:05:04Z",
-      "id": 52717451534
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-30T09:08:06Z",
+      "id": 52718022383
     },
     "telegram": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-30T09:04:42Z",
-      "id": 52717451490
+      "status": "queued",
+      "conclusion": null,
+      "updated_at": "2026-12-30T09:07:58Z",
+      "id": 52718022354
     },
     "backup": {
       "status": "completed",
