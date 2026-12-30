@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-30T08:00:23.855922+00:00",
+  "checkedAt": "2026-12-30T08:01:25.206595+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 234
+      "ms": 42
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 130
+      "ms": 33
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 120
+      "ms": 119
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 183
+      "ms": 99
     }
   ],
   "queue": [
+    {
+      "file": "20261230T08.json",
+      "title": "Мать купила себе машину, а сын уже обещал её жене",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261230T07.json",
       "title": "На открытии кафе подруга предложила Майе попробовать её собственный торт",
@@ -973,16 +980,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-30T07:57:55Z",
-      "id": 52707267583
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-30T08:01:15Z",
+      "id": 52707853729
     },
     "telegram": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-30T08:00:08Z",
-      "id": 52707267562
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-30T08:01:15Z",
+      "id": 52707853811
     },
     "backup": {
       "status": "completed",
