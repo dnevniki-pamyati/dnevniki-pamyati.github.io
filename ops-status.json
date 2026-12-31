@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-31T20:05:52.927951+00:00",
+  "checkedAt": "2026-12-31T20:10:13.553779+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 90
+      "ms": 65
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 223
+      "ms": 57
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 88
+      "ms": 57
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 365
+      "ms": 407
     }
   ],
   "queue": [
+    {
+      "file": "20261231T20.json",
+      "title": "Дочь пришла закрывать отцовскую мастерскую, а у двери уже стоял человек с мешком старых ботинок",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261231T19.json",
       "title": "Старшая сестра увидела у двери чемодан и узнала, что больше некому забирать её сына из школы",
@@ -1243,16 +1250,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-31T20:05:45Z",
-      "id": 53030257515
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-31T20:10:07Z",
+      "id": 53030956818
     },
     "telegram": {
       "status": "completed",
       "conclusion": "success",
-      "updated_at": "2026-12-31T20:05:07Z",
-      "id": 53030257482
+      "updated_at": "2026-12-31T20:10:13Z",
+      "id": 53030956821
     },
     "backup": {
       "status": "completed",
