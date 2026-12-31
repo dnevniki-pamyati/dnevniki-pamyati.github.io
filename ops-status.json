@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2026-12-31T04:03:36.594718+00:00",
+  "checkedAt": "2026-12-31T04:09:38.054723+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 169
+      "ms": 236
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 324
+      "ms": 288
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 151
+      "ms": 252
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 309
+      "ms": 346
     }
   ],
   "queue": [
@@ -828,14 +828,12 @@
     {
       "file": "20261226T03.json",
       "title": "Отец не позволил дочери надеть мамино платье на выпускной",
-      "status": "pending",
+      "status": "published",
       "parts": 4,
       "image": true,
-      "confirmed": 2,
+      "confirmed": 4,
       "photo_confirmed": true,
-      "reserved_at": "2026-12-31T04:00:05.211030+00:00",
-      "last_confirmed_at": "2026-12-31T04:03:14.990952+00:00",
-      "in_flight": null
+      "finished_at": "2026-12-31T04:09:20.193766+00:00"
     },
     {
       "file": "20261226T02.json",
@@ -1140,9 +1138,9 @@
       "id": 52898243179
     },
     "telegram": {
-      "status": "pending",
+      "status": "in_progress",
       "conclusion": null,
-      "updated_at": "2026-12-31T04:02:40Z",
+      "updated_at": "2026-12-31T04:09:31Z",
       "id": 52898243145
     },
     "backup": {
