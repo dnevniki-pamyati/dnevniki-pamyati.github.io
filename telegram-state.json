@@ -13,11 +13,8 @@
   ],
   "fallback_index": 1,
   "last_slot": "2026-12-31T09",
-  "pending": {
-    "key": "0pEQtH225Xs",
-    "sha256": "543a11e1481edb706150814c219495708ad7a6176dfaff7034d4fbb6be12b631"
-  },
-  "last_message_id": 238,
+  "pending": null,
+  "last_message_id": 239,
   "published_stories": [
     "20261222T16-seed.txt",
     "20261222T17.json",
