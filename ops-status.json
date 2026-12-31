@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2026-12-31T04:02:51.423452+00:00",
+  "checkedAt": "2026-12-31T04:03:36.594718+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 186
+      "ms": 169
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 343
+      "ms": 324
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 213
+      "ms": 151
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 373
+      "ms": 309
     }
   ],
   "queue": [
@@ -831,10 +831,10 @@
       "status": "pending",
       "parts": 4,
       "image": true,
-      "confirmed": 1,
+      "confirmed": 2,
       "photo_confirmed": true,
       "reserved_at": "2026-12-31T04:00:05.211030+00:00",
-      "last_confirmed_at": "2026-12-31T04:00:12.590996+00:00",
+      "last_confirmed_at": "2026-12-31T04:03:14.990952+00:00",
       "in_flight": null
     },
     {
@@ -1134,9 +1134,9 @@
   ],
   "workflows": {
     "pages": {
-      "status": "in_progress",
-      "conclusion": null,
-      "updated_at": "2026-12-31T04:02:49Z",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-31T04:03:21Z",
       "id": 52898243179
     },
     "telegram": {
