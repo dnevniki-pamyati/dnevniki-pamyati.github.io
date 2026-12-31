@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2026-12-31T16:04:30.100869+00:00",
+  "checkedAt": "2026-12-31T16:10:21.572507+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 262
+      "ms": 121
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 297
+      "ms": 274
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 215
+      "ms": 158
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 384
+      "ms": 560
     }
   ],
   "queue": [
@@ -898,14 +898,12 @@
     {
       "file": "20261226T05.json",
       "title": "Свекровь вышила имя внучки на подарке ещё до её рождения",
-      "status": "pending",
+      "status": "published",
       "parts": 4,
       "image": true,
-      "confirmed": 2,
+      "confirmed": 4,
       "photo_confirmed": true,
-      "reserved_at": "2026-12-31T16:00:49.404140+00:00",
-      "last_confirmed_at": "2026-12-31T16:03:58.998814+00:00",
-      "in_flight": null
+      "finished_at": "2026-12-31T16:10:05.013838+00:00"
     },
     {
       "file": "20261226T04.json",
@@ -1230,9 +1228,9 @@
       "id": 52995906086
     },
     "telegram": {
-      "status": "pending",
+      "status": "in_progress",
       "conclusion": null,
-      "updated_at": "2026-12-31T16:03:32Z",
+      "updated_at": "2026-12-31T16:10:17Z",
       "id": 52995906061
     },
     "backup": {
