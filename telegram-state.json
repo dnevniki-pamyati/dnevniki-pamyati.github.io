@@ -19,17 +19,13 @@
     "reserved_at": "2026-12-31T04:00:05.211030+00:00",
     "part_message_ids": [
       235,
-      236
+      236,
+      237
     ],
     "total_parts": 4,
     "has_photo": true,
     "photo_message_id": 234,
-    "last_confirmed_at": "2026-12-31T04:03:14.990952+00:00",
-    "in_flight": {
-      "kind": "part",
-      "index": 2,
-      "started_at": "2026-12-31T04:06:14.991108+00:00"
-    }
+    "last_confirmed_at": "2026-12-31T04:06:17.050517+00:00"
   },
   "last_message_id": 233,
   "published_stories": [
