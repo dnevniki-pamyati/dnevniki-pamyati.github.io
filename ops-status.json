@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-31T12:02:53.986468+00:00",
+  "checkedAt": "2026-12-31T12:07:18.245810+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 234
+      "ms": 242
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 127
+      "ms": 365
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 196
+      "ms": 211
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 468
+      "ms": 439
     }
   ],
   "queue": [
+    {
+      "file": "20261231T12.json",
+      "title": "Дочь готовила мамин юбилей и узнала, кто на самом деле сделал любимые семейные фотографии",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261231T11.json",
       "title": "Младшая сестра приехала собирать яблоки, а привезла объявление о продаже сада",
@@ -1184,16 +1191,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-31T12:02:40Z",
-      "id": 52960908571
+      "status": "queued",
+      "conclusion": null,
+      "updated_at": "2026-12-31T12:07:12Z",
+      "id": 52961679362
     },
     "telegram": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-31T12:01:53Z",
-      "id": 52960908549
+      "status": "queued",
+      "conclusion": null,
+      "updated_at": "2026-12-31T12:07:09Z",
+      "id": 52961679329
     },
     "backup": {
       "status": "completed",
