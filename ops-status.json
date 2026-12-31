@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2026-12-31T15:03:09.916950+00:00",
+  "checkedAt": "2026-12-31T16:00:54.991739+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 165
+      "ms": 128
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 43
+      "ms": 197
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 159
+      "ms": 133
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 409
+      "ms": 211
     }
   ],
   "queue": [
@@ -891,9 +891,14 @@
     {
       "file": "20261226T05.json",
       "title": "Свекровь вышила имя внучки на подарке ещё до её рождения",
-      "status": "ready",
+      "status": "pending",
       "parts": 4,
-      "image": true
+      "image": true,
+      "confirmed": 0,
+      "photo_confirmed": false,
+      "reserved_at": "2026-12-31T16:00:49.404140+00:00",
+      "last_confirmed_at": null,
+      "in_flight": null
     },
     {
       "file": "20261226T04.json",
@@ -1212,16 +1217,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-31T15:02:42Z",
-      "id": 52986734616
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-31T16:00:39Z",
+      "id": 52995442785
     },
     "telegram": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-31T15:02:39Z",
-      "id": 52986734586
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-31T16:00:42Z",
+      "id": 52995442817
     },
     "backup": {
       "status": "completed",
