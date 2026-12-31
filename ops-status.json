@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-31T22:02:50.447019+00:00",
+  "checkedAt": "2026-12-31T22:06:41.934619+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 107
+      "ms": 181
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 43
+      "ms": 210
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 32
+      "ms": 139
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 69
+      "ms": 364
     }
   ],
   "queue": [
+    {
+      "file": "20261231T22.json",
+      "title": "Подруга принесла старое письмо, которое должна была отдать тридцать четыре года назад",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261231T21.json",
       "title": "Дочь принесла матери запасной ключ и рассказала, почему забрала его у отца",
@@ -929,10 +936,10 @@
       "status": "pending",
       "parts": 4,
       "image": true,
-      "confirmed": 1,
+      "confirmed": 2,
       "photo_confirmed": true,
       "reserved_at": "2026-12-31T22:02:14.257081+00:00",
-      "last_confirmed_at": "2026-12-31T22:02:21.192316+00:00",
+      "last_confirmed_at": "2026-12-31T22:05:23.402101+00:00",
       "in_flight": null
     },
     {
@@ -1262,16 +1269,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-31T22:02:42Z",
-      "id": 53045297918
-    },
-    "telegram": {
       "status": "in_progress",
       "conclusion": null,
-      "updated_at": "2026-12-31T22:02:06Z",
-      "id": 53045297939
+      "updated_at": "2026-12-31T22:06:41Z",
+      "id": 53045864014
+    },
+    "telegram": {
+      "status": "pending",
+      "conclusion": null,
+      "updated_at": "2026-12-31T22:06:34Z",
+      "id": 53045863962
     },
     "backup": {
       "status": "completed",
