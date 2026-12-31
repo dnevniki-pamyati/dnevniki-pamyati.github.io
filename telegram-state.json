@@ -12,8 +12,16 @@
     "0pEQtH225Xs"
   ],
   "fallback_index": 1,
-  "last_slot": "2026-12-31T16",
-  "pending": null,
+  "last_slot": "2026-12-31T22",
+  "pending": {
+    "key": "20261226T06.json",
+    "sha256": "6e14e4cf230616601a11d8968f2d78549d2fc0e963b401ac8e20016b3bf3d976",
+    "checkpoint_version": 2,
+    "reserved_at": "2026-12-31T22:02:14.257081+00:00",
+    "part_message_ids": [],
+    "total_parts": 4,
+    "has_photo": true
+  },
   "last_message_id": 250,
   "published_stories": [
     "20261222T16-seed.txt",
@@ -57,9 +65,10 @@
     "20261226T02.json",
     "20261226T03.json",
     "20261226T04.json",
-    "20261226T05.json"
+    "20261226T05.json",
+    "20261226T06.json"
   ],
-  "last_story_slot": "2026-12-31T16",
+  "last_story_slot": "2026-12-31T22",
   "seed_footer_updated": true,
   "welcome_cover_installed": true,
   "welcome_pending": false,
