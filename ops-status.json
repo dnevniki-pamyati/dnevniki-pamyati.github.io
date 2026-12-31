@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-31T15:00:19.775051+00:00",
+  "checkedAt": "2026-12-31T15:02:26.677019+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 265
+      "ms": 257
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 184
+      "ms": 289
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 252
+      "ms": 234
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 497
+      "ms": 442
     }
   ],
   "queue": [
+    {
+      "file": "20261231T15.json",
+      "title": "На заснеженной автостанции она встретила женщину, которую семь лет старалась не вспоминать",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261231T14.json",
       "title": "Она четыре года копила на новую кухню. Муж уже распорядился их деньгами",
@@ -1205,16 +1212,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-31T14:59:19Z",
-      "id": 52986199562
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-31T15:02:11Z",
+      "id": 52986734616
     },
     "telegram": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-31T15:00:08Z",
-      "id": 52986199592
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-31T15:02:24Z",
+      "id": 52986734586
     },
     "backup": {
       "status": "completed",
