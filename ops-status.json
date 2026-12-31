@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-31T21:06:27.542637+00:00",
+  "checkedAt": "2026-12-31T21:10:03.684590+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 153
+      "ms": 80
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 372
+      "ms": 239
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 209
+      "ms": 57
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 398
+      "ms": 111
     }
   ],
   "queue": [
+    {
+      "file": "20261231T21.json",
+      "title": "Дочь принесла матери запасной ключ и рассказала, почему забрала его у отца",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261231T20.json",
       "title": "Дочь пришла закрывать отцовскую мастерскую, а у двери уже стоял человек с мешком старых ботинок",
@@ -1250,16 +1257,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-31T21:06:17Z",
-      "id": 53038190289
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-31T21:09:59Z",
+      "id": 53038778038
     },
     "telegram": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-31T21:05:44Z",
-      "id": 53038190302
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-31T21:09:58Z",
+      "id": 53038777989
     },
     "backup": {
       "status": "completed",
