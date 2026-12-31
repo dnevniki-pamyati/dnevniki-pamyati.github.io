@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-31T07:00:34.026808+00:00",
+  "checkedAt": "2026-12-31T07:02:42.364341+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 148
+      "ms": 104
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 146
+      "ms": 121
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 218
+      "ms": 128
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 482
+      "ms": 138
     }
   ],
   "queue": [
+    {
+      "file": "20261231T07.json",
+      "title": "Учительница вызвала мастера и узнала мальчика, которого когда-то обвинила в краже",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261231T06.json",
       "title": "Сын не хотел оставлять старый шкаф, а отец попросил сохранить хотя бы одну дверцу",
@@ -1146,16 +1153,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-31T06:58:48Z",
-      "id": 52919716854
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-31T07:02:38Z",
+      "id": 52920284439
     },
     "telegram": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-31T07:00:07Z",
-      "id": 52919716848
+      "status": "queued",
+      "conclusion": null,
+      "updated_at": "2026-12-31T07:02:29Z",
+      "id": 52920284410
     },
     "backup": {
       "status": "completed",
