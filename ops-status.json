@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2026-12-31T14:01:09.940543+00:00",
+  "checkedAt": "2026-12-31T14:04:11.468486+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 177
+      "ms": 309
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 236
+      "ms": 141
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 317
+      "ms": 270
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 486
+      "ms": 213
     }
   ],
   "queue": [
+    {
+      "file": "20261231T14.json",
+      "title": "Она четыре года копила на новую кухню. Муж уже распорядился их деньгами",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20261231T13.json",
       "title": "Внук попросил бабушку не здороваться с ним в школьной столовой",
@@ -1198,16 +1205,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-31T14:00:55Z",
-      "id": 52977665521
+      "status": "queued",
+      "conclusion": null,
+      "updated_at": "2026-12-31T14:03:59Z",
+      "id": 52978209203
     },
     "telegram": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2026-12-31T14:00:31Z",
-      "id": 52977665362
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2026-12-31T14:04:05Z",
+      "id": 52978209265
     },
     "backup": {
       "status": "completed",
