@@ -13,8 +13,16 @@
     "BuHDflx_kWU"
   ],
   "fallback_index": 1,
-  "last_slot": "2027-01-01T10",
-  "pending": null,
+  "last_slot": "2027-01-01T16",
+  "pending": {
+    "key": "20261226T09.json",
+    "sha256": "99174824cd962e5953b01752ce67c48aa2aa100c6cb2837eea6c47529f049476",
+    "checkpoint_version": 2,
+    "reserved_at": "2027-01-01T16:04:37.691155+00:00",
+    "part_message_ids": [],
+    "total_parts": 4,
+    "has_photo": true
+  },
   "last_message_id": 267,
   "published_stories": [
     "20261222T16-seed.txt",
@@ -61,9 +69,10 @@
     "20261226T05.json",
     "20261226T06.json",
     "20261226T07.json",
-    "20261226T08.json"
+    "20261226T08.json",
+    "20261226T09.json"
   ],
-  "last_story_slot": "2027-01-01T10",
+  "last_story_slot": "2027-01-01T16",
   "seed_footer_updated": true,
   "welcome_cover_installed": true,
   "welcome_pending": false,
