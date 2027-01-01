@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2027-01-01T09:58:03.790874+00:00",
+  "checkedAt": "2027-01-01T10:01:24.536527+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 188
+      "ms": 162
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 115
+      "ms": 194
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 192
+      "ms": 124
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 458
+      "ms": 210
     }
   ],
   "queue": [
+    {
+      "file": "20270101T10.json",
+      "title": "Каждое воскресенье в её почтовом ящике появлялась газета, которую она не выписывала",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20270101T09.json",
       "title": "Отец купил сыну цветы перед школьным спектаклем, но не увидел его на сцене",
@@ -996,9 +1003,14 @@
     {
       "file": "20261226T08.json",
       "title": "Она открыла районную газету и прочитала свой рассказ под именем мужа",
-      "status": "ready",
+      "status": "pending",
       "parts": 4,
-      "image": true
+      "image": true,
+      "confirmed": 1,
+      "photo_confirmed": true,
+      "reserved_at": "2027-01-01T10:00:08.765614+00:00",
+      "last_confirmed_at": "2027-01-01T10:00:15.901090+00:00",
+      "in_flight": null
     },
     {
       "file": "20261226T07.json",
@@ -1347,16 +1359,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2027-01-01T09:57:53Z",
-      "id": 53122386410
-    },
-    "telegram": {
       "status": "in_progress",
       "conclusion": null,
-      "updated_at": "2027-01-01T09:57:22Z",
-      "id": 53122386441
+      "updated_at": "2027-01-01T10:01:22Z",
+      "id": 53122803724
+    },
+    "telegram": {
+      "status": "pending",
+      "conclusion": null,
+      "updated_at": "2027-01-01T10:01:18Z",
+      "id": 53122803730
     },
     "backup": {
       "status": "completed",
