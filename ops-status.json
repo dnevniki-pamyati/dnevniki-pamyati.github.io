@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2027-01-01T10:02:38.781629+00:00",
+  "checkedAt": "2027-01-01T10:09:43.075458+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 250
+      "ms": 259
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 339
+      "ms": 152
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 219
+      "ms": 124
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 214
+      "ms": 452
     }
   ],
   "queue": [
@@ -1003,14 +1003,12 @@
     {
       "file": "20261226T08.json",
       "title": "Она открыла районную газету и прочитала свой рассказ под именем мужа",
-      "status": "pending",
+      "status": "published",
       "parts": 4,
       "image": true,
-      "confirmed": 1,
+      "confirmed": 4,
       "photo_confirmed": true,
-      "reserved_at": "2027-01-01T10:00:08.765614+00:00",
-      "last_confirmed_at": "2027-01-01T10:00:15.901090+00:00",
-      "in_flight": null
+      "finished_at": "2027-01-01T10:09:24.106448+00:00"
     },
     {
       "file": "20261226T07.json",
@@ -1365,9 +1363,9 @@
       "id": 53122864907
     },
     "telegram": {
-      "status": "pending",
+      "status": "in_progress",
       "conclusion": null,
-      "updated_at": "2027-01-01T10:01:18Z",
+      "updated_at": "2027-01-01T10:09:35Z",
       "id": 53122803730
     },
     "backup": {
