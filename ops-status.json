@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2027-01-01T15:03:20.595743+00:00",
+  "checkedAt": "2027-01-01T16:04:51.717524+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 142
+      "ms": 168
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 122
+      "ms": 220
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 196
+      "ms": 125
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 437
+      "ms": 130
     }
   ],
   "queue": [
@@ -1031,9 +1031,14 @@
     {
       "file": "20261226T09.json",
       "title": "Она привела домой собаку, хотя муж просил больше никого не заводить",
-      "status": "ready",
+      "status": "pending",
       "parts": 4,
-      "image": true
+      "image": true,
+      "confirmed": 0,
+      "photo_confirmed": true,
+      "reserved_at": "2027-01-01T16:04:37.691155+00:00",
+      "last_confirmed_at": "2027-01-01T16:04:47.035836+00:00",
+      "in_flight": null
     },
     {
       "file": "20261226T08.json",
@@ -1392,16 +1397,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2027-01-01T15:03:12Z",
-      "id": 53155759896
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2027-01-01T16:04:43Z",
+      "id": 53163092423
     },
     "telegram": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2027-01-01T15:02:51Z",
-      "id": 53155760064
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2027-01-01T16:04:31Z",
+      "id": 53163092597
     },
     "backup": {
       "status": "completed",
