@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2027-01-01T04:04:55.091892+00:00",
+  "checkedAt": "2027-01-01T04:10:31.465635+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 262
+      "ms": 178
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 293
+      "ms": 74
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 122
+      "ms": 171
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 440
+      "ms": 109
     }
   ],
   "queue": [
@@ -968,14 +968,12 @@
     {
       "file": "20261226T07.json",
       "title": "Братья продавали отцовский гараж. Покупатель уже ждал, когда пришла женщина с табуреткой",
-      "status": "pending",
+      "status": "published",
       "parts": 4,
       "image": true,
-      "confirmed": 2,
+      "confirmed": 4,
       "photo_confirmed": true,
-      "reserved_at": "2027-01-01T04:01:00.423400+00:00",
-      "last_confirmed_at": "2027-01-01T04:04:08.922225+00:00",
-      "in_flight": null
+      "finished_at": "2027-01-01T04:10:14.035003+00:00"
     },
     {
       "file": "20261226T06.json",
@@ -1320,9 +1318,9 @@
       "id": 53085942600
     },
     "telegram": {
-      "status": "pending",
-      "conclusion": null,
-      "updated_at": "2027-01-01T04:03:52Z",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2027-01-01T04:10:28Z",
       "id": 53085942630
     },
     "backup": {
