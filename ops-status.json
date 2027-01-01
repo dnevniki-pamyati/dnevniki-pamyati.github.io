@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2027-01-01T04:01:59.828595+00:00",
+  "checkedAt": "2027-01-01T04:04:00.199489+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 76
+      "ms": 142
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 218
+      "ms": 288
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 172
+      "ms": 114
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 100
+      "ms": 550
     }
   ],
   "queue": [
+    {
+      "file": "20270101T04.json",
+      "title": "Мама просила дочь никогда не приходить в библиотеку по вторникам",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20270101T03.json",
       "title": "На семейном турнире бывший тренер обнаружил своё имя в списке новичков",
@@ -1307,16 +1314,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2027-01-01T04:01:37Z",
-      "id": 53085625847
-    },
-    "telegram": {
       "status": "in_progress",
       "conclusion": null,
-      "updated_at": "2027-01-01T04:00:55Z",
-      "id": 53085625803
+      "updated_at": "2027-01-01T04:03:56Z",
+      "id": 53085942600
+    },
+    "telegram": {
+      "status": "pending",
+      "conclusion": null,
+      "updated_at": "2027-01-01T04:03:52Z",
+      "id": 53085942630
     },
     "backup": {
       "status": "completed",
