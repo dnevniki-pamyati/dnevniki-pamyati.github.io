@@ -21,17 +21,13 @@
     "part_message_ids": [
       257,
       258,
-      259
+      259,
+      260
     ],
     "total_parts": 4,
     "has_photo": true,
     "photo_message_id": 256,
-    "last_confirmed_at": "2027-01-01T04:07:10.787891+00:00",
-    "in_flight": {
-      "kind": "part",
-      "index": 3,
-      "started_at": "2027-01-01T04:10:10.788003+00:00"
-    }
+    "last_confirmed_at": "2027-01-01T04:10:12.579193+00:00"
   },
   "last_message_id": 255,
   "published_stories": [
