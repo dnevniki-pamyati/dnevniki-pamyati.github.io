@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2027-01-01T22:10:01.490425+00:00",
+  "checkedAt": "2027-01-01T22:14:40.874170+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 257
+      "ms": 244
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 176
+      "ms": 220
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 120
+      "ms": 219
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 473
+      "ms": 461
     }
   ],
   "queue": [
@@ -1073,14 +1073,12 @@
     {
       "file": "20261226T10.json",
       "title": "Отец попросил не ждать его к новогоднему столу. Дочь узнала, к кому он поехал",
-      "status": "pending",
+      "status": "published",
       "parts": 4,
       "image": true,
-      "confirmed": 2,
+      "confirmed": 4,
       "photo_confirmed": true,
-      "reserved_at": "2027-01-01T22:05:11.211488+00:00",
-      "last_confirmed_at": "2027-01-01T22:08:20.006552+00:00",
-      "in_flight": null
+      "finished_at": "2027-01-01T22:14:25.493354+00:00"
     },
     {
       "file": "20261226T09.json",
@@ -1455,9 +1453,9 @@
       "id": 53207127125
     },
     "telegram": {
-      "status": "pending",
+      "status": "in_progress",
       "conclusion": null,
-      "updated_at": "2027-01-01T22:09:10Z",
+      "updated_at": "2027-01-01T22:14:33Z",
       "id": 53207127104
     },
     "backup": {
