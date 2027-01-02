@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2027-01-02T04:06:18.360879+00:00",
+  "checkedAt": "2027-01-02T04:08:57.405657+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 130
+      "ms": 68
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 238
+      "ms": 44
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 49
+      "ms": 32
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 295
+      "ms": 61
     }
   ],
   "queue": [
+    {
+      "file": "20270102T04.json",
+      "title": "Сын уверял, что бывшая жена запретила Мирославе видеться с внучкой. Случайная встреча всё изменила",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20270102T03.json",
       "title": "После смерти жены Власу позвонили из дома культуры и попросили забрать её фотографии",
@@ -1487,16 +1494,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2027-01-02T04:06:09Z",
-      "id": 53245889051
-    },
-    "telegram": {
       "status": "in_progress",
       "conclusion": null,
-      "updated_at": "2027-01-02T04:05:38Z",
-      "id": 53245889025
+      "updated_at": "2027-01-02T04:08:55Z",
+      "id": 53246220420
+    },
+    "telegram": {
+      "status": "pending",
+      "conclusion": null,
+      "updated_at": "2027-01-02T04:08:50Z",
+      "id": 53246220441
     },
     "backup": {
       "status": "completed",
