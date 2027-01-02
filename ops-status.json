@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2027-01-02T00:00:16.787180+00:00",
+  "checkedAt": "2027-01-02T00:04:49.027234+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 161
+      "ms": 221
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 199
+      "ms": 150
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 229
+      "ms": 222
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 320
+      "ms": 544
     }
   ],
   "queue": [
+    {
+      "file": "20270102T00.json",
+      "title": "Четыре года Инга копила на новую кухню. Накануне заказа муж признался, куда ушли деньги",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20270101T23.json",
       "title": "Курьер вернул Люции потерянный кошелёк. Она пересчитала деньги и отправилась жаловаться",
@@ -1454,16 +1461,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2027-01-01T23:59:27Z",
-      "id": 53219714393
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2027-01-02T00:04:24Z",
+      "id": 53220344130
     },
     "telegram": {
       "status": "completed",
       "conclusion": "success",
-      "updated_at": "2027-01-02T00:00:06Z",
-      "id": 53219714364
+      "updated_at": "2027-01-02T00:04:37Z",
+      "id": 53220344141
     },
     "backup": {
       "status": "completed",
