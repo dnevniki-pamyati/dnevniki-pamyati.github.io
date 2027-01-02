@@ -22,11 +22,8 @@
     "part_message_ids": [],
     "total_parts": 4,
     "has_photo": true,
-    "in_flight": {
-      "kind": "photo",
-      "index": null,
-      "started_at": "2027-01-02T04:05:48.102663+00:00"
-    }
+    "photo_message_id": 278,
+    "last_confirmed_at": "2027-01-02T04:05:50.299172+00:00"
   },
   "last_message_id": 277,
   "published_stories": [
