@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2027-01-02T03:00:40.830017+00:00",
+  "checkedAt": "2027-01-02T03:02:32.223278+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 230
+      "ms": 149
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 325
+      "ms": 139
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 216
+      "ms": 201
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 396
+      "ms": 461
     }
   ],
   "queue": [
+    {
+      "file": "20270102T03.json",
+      "title": "После смерти жены Власу позвонили из дома культуры и попросили забрать её фотографии",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20270102T02.json",
       "title": "Дочь привезла внучку на выходные, но у двери матери уже стоял жёлтый чемодан",
@@ -1475,16 +1482,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2027-01-02T02:59:05Z",
-      "id": 53238966665
+      "status": "queued",
+      "conclusion": null,
+      "updated_at": "2027-01-02T03:02:25Z",
+      "id": 53239384437
     },
     "telegram": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2027-01-02T03:00:08Z",
-      "id": 53238966641
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2027-01-02T03:02:27Z",
+      "id": 53239384608
     },
     "backup": {
       "status": "completed",
