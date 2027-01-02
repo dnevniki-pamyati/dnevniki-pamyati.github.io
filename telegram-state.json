@@ -21,17 +21,13 @@
     "reserved_at": "2027-01-02T04:05:46.046659+00:00",
     "part_message_ids": [
       279,
-      280
+      280,
+      281
     ],
     "total_parts": 4,
     "has_photo": true,
     "photo_message_id": 278,
-    "last_confirmed_at": "2027-01-02T04:08:55.933597+00:00",
-    "in_flight": {
-      "kind": "part",
-      "index": 2,
-      "started_at": "2027-01-02T04:11:55.933728+00:00"
-    }
+    "last_confirmed_at": "2027-01-02T04:11:58.074643+00:00"
   },
   "last_message_id": 277,
   "published_stories": [
