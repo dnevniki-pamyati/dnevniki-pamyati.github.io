@@ -1,32 +1,39 @@
 {
-  "checkedAt": "2027-01-02T06:03:18.700476+00:00",
+  "checkedAt": "2027-01-02T06:07:05.032632+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 223
+      "ms": 159
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 326
+      "ms": 349
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 219
+      "ms": 146
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 251
+      "ms": 444
     }
   ],
   "queue": [
+    {
+      "file": "20270102T06.json",
+      "title": "Сын позвал мать в своё новое кафе. В графике работы она неожиданно увидела своё имя",
+      "status": "ready",
+      "parts": 4,
+      "image": true
+    },
     {
       "file": "20270102T05.json",
       "title": "Он вернул в библиотеку книгу, которую взял двадцать четыре года назад. Библиотекарь узнала его сразу",
@@ -1499,16 +1506,16 @@
   ],
   "workflows": {
     "pages": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2027-01-02T06:03:10Z",
-      "id": 53257590472
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2027-01-02T06:07:00Z",
+      "id": 53258029814
     },
     "telegram": {
-      "status": "completed",
-      "conclusion": "success",
-      "updated_at": "2027-01-02T06:02:47Z",
-      "id": 53257590339
+      "status": "in_progress",
+      "conclusion": null,
+      "updated_at": "2027-01-02T06:07:00Z",
+      "id": 53258029768
     },
     "backup": {
       "status": "completed",
