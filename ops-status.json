@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2027-01-02T10:10:09.682344+00:00",
+  "checkedAt": "2027-01-02T10:15:05.700770+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 164
+      "ms": 163
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 231
+      "ms": 134
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 121
+      "ms": 98
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 328
+      "ms": 448
     }
   ],
   "queue": [
@@ -1143,14 +1143,12 @@
     {
       "file": "20261226T12.json",
       "title": "Свадьбу отменили, но торт был готов. У кондитерской мать жениха встретила невесту",
-      "status": "pending",
+      "status": "published",
       "parts": 4,
       "image": true,
-      "confirmed": 2,
+      "confirmed": 4,
       "photo_confirmed": true,
-      "reserved_at": "2027-01-02T10:05:32.195640+00:00",
-      "last_confirmed_at": "2027-01-02T10:08:40.989578+00:00",
-      "in_flight": null
+      "finished_at": "2027-01-02T10:14:46.580923+00:00"
     },
     {
       "file": "20261226T11.json",
@@ -1545,9 +1543,9 @@
       "id": 53282681421
     },
     "telegram": {
-      "status": "pending",
+      "status": "in_progress",
       "conclusion": null,
-      "updated_at": "2027-01-02T10:09:20Z",
+      "updated_at": "2027-01-02T10:14:57Z",
       "id": 53282681409
     },
     "backup": {
