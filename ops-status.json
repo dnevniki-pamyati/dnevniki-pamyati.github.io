@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2027-01-02T06:02:57.271495+00:00",
+  "checkedAt": "2027-01-02T06:03:18.700476+00:00",
   "checks": [
     {
       "path": "/",
       "ok": true,
       "http": 200,
-      "ms": 153
+      "ms": 223
     },
     {
       "path": "/read/",
       "ok": true,
       "http": 200,
-      "ms": 131
+      "ms": 326
     },
     {
       "path": "/admin.html",
       "ok": true,
       "http": 200,
-      "ms": 50
+      "ms": 219
     },
     {
       "path": "/dzen.xml",
       "ok": true,
       "http": 200,
-      "ms": 195
+      "ms": 251
     }
   ],
   "queue": [
@@ -1499,9 +1499,9 @@
   ],
   "workflows": {
     "pages": {
-      "status": "in_progress",
-      "conclusion": null,
-      "updated_at": "2027-01-02T06:02:40Z",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2027-01-02T06:03:10Z",
       "id": 53257590472
     },
     "telegram": {
