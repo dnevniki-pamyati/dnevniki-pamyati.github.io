@@ -10,11 +10,15 @@
     "PwiPQVGwuI4",
     "Wl-HTwr1u30",
     "0pEQtH225Xs",
-    "BuHDflx_kWU"
+    "BuHDflx_kWU",
+    "85Enhzr3Rzw"
   ],
   "fallback_index": 1,
-  "last_slot": "2027-01-02T04",
-  "pending": null,
+  "last_slot": "2027-01-02T10",
+  "pending": {
+    "key": "85Enhzr3Rzw",
+    "sha256": "5bf66a3a5cdf7905724e27fd8508935a550bab039d1bbbc0d9e4ca8205fc9662"
+  },
   "last_message_id": 282,
   "published_stories": [
     "20261222T16-seed.txt",
