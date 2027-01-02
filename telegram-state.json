@@ -27,7 +27,12 @@
     "total_parts": 4,
     "has_photo": true,
     "photo_message_id": 284,
-    "last_confirmed_at": "2027-01-02T10:08:40.989578+00:00"
+    "last_confirmed_at": "2027-01-02T10:08:40.989578+00:00",
+    "in_flight": {
+      "kind": "part",
+      "index": 2,
+      "started_at": "2027-01-02T10:11:40.989735+00:00"
+    }
   },
   "last_message_id": 283,
   "published_stories": [
